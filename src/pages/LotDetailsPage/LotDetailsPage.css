@@ -1,6 +1,6 @@
 .lot-details-app {
   min-height: 100vh;
-  background: #f3f6fd;
+  background: var(--color-background);
 }
 
 .lot-details-app .site-footer__container {
@@ -9,8 +9,8 @@
 
 @media (min-width: 801px) {
   .lot-details-app .site-header {
-    border-bottom: 1px solid #dfe6ef;
-    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
     backdrop-filter: none;
   }
 
@@ -21,7 +21,7 @@
 
 .lot-details-page {
   min-height: 1776px;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-body);
 }
 
@@ -37,7 +37,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 18px;
 }
@@ -49,7 +49,7 @@
 
 .lot-details-page__breadcrumbs a:hover,
 .lot-details-page__meta a:hover {
-  color: #2f5bea;
+  color: var(--color-primary);
   text-decoration: underline;
 }
 
@@ -71,7 +71,7 @@
   aspect-ratio: 764 / 582;
   overflow: hidden;
   border-radius: 20px;
-  background: #e8eef7;
+  background: var(--color-surface-placeholder-alt);
 }
 
 .lot-details-page__main-image img {
@@ -87,7 +87,7 @@
   height: 100%;
   place-items: center;
   padding: 24px;
-  color: #68778d;
+  color: var(--color-muted);
   text-align: center;
 }
 
@@ -100,8 +100,8 @@
   align-items: center;
   padding: 4px 18px;
   border-radius: 10px;
-  background: #2f5bea;
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
   font: 500 18px/27px var(--font-body);
 }
 
@@ -112,8 +112,8 @@
   min-width: 56px;
   padding: 5px 9px;
   border-radius: 10px;
-  background: #fff;
-  color: #2f5bea;
+  background: var(--color-surface);
+  color: var(--color-primary);
   font: 500 16px/20px var(--font-body);
   text-align: center;
 }
@@ -132,14 +132,14 @@
   padding: 0;
   border: 2px solid transparent;
   border-radius: 14px;
-  background: #e8eef7;
-  color: #68778d;
+  background: var(--color-surface-placeholder-alt);
+  color: var(--color-muted);
   font: 400 13px/17px var(--font-body);
   cursor: pointer;
 }
 
 .lot-details-page__thumbnail.is-selected {
-  border-color: #2f5bea;
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 2px #fff;
 }
 
@@ -166,9 +166,9 @@
 .lot-details-page__seller-card,
 .lot-details-page__description-card,
 .lot-details-page__characteristics {
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--color-border);
   border-radius: 20px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .lot-details-page__listing-card {
@@ -181,13 +181,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 15px;
 }
 
 .lot-details-page__meta a {
-  color: #2f5bea;
+  color: var(--color-primary);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -195,7 +195,7 @@
 .lot-details-page__listing-card h1 {
   min-height: 76px;
   margin: 26px 0 24px;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 32px;
   font-weight: 500;
@@ -211,13 +211,13 @@
 .lot-details-page__price-block span,
 .lot-details-page__wanted > span,
 .lot-details-page__wanted p {
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 18px;
 }
 
 .lot-details-page__price-block strong {
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 32px;
   font-weight: 500;
@@ -232,12 +232,12 @@
   margin-top: 25px;
   padding: 18px 20px;
   border-radius: 20px;
-  background: #faf3ff;
+  background: var(--color-surface-lilac);
 }
 
 .lot-details-page__wanted strong {
   margin-top: 8px;
-  color: #000;
+  color: var(--color-heading);
   font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 500;
@@ -267,7 +267,7 @@
   min-height: 54px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #2f5bea;
+  border: 1px solid var(--color-primary);
   border-radius: 18px;
   font: 500 17px/22px var(--font-body);
   text-align: center;
@@ -276,8 +276,8 @@
 }
 
 .lot-details-page__offer {
-  background: #2f5bea;
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
 }
 
 .lot-details-page__offer:hover {
@@ -285,24 +285,24 @@
 }
 
 .lot-details-page__message {
-  background: #fff;
-  color: #2f5bea;
+  background: var(--color-surface);
+  color: var(--color-primary);
 }
 
 .lot-details-page__message:hover {
-  background: #f3f6fd;
+  background: var(--color-background);
 }
 
 .lot-details-page__favorite {
   padding: 13px;
-  border-color: #a7b2c5;
-  background: #fff;
-  color: #68778d;
+  border-color: var(--color-strong-border);
+  background: var(--color-surface);
+  color: var(--color-muted);
 }
 
 .lot-details-page__favorite.is-active {
-  border-color: #2f5bea;
-  color: #2f5bea;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .lot-details-page__favorite svg {
@@ -325,15 +325,15 @@
   flex: 0 0 84px;
   place-items: center;
   border-radius: 50%;
-  background: #f1d9ff;
-  color: #7b35aa;
+  background: var(--color-surface-lilac-strong);
+  color: var(--color-text-lilac);
   font-family: var(--font-heading);
   font-size: 24px;
 }
 
 .lot-details-page__seller-card h2 {
   margin: 0 0 4px;
-  color: #000;
+  color: var(--color-heading);
   font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 500;
@@ -345,7 +345,7 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 16px;
   line-height: 20px;
 }
@@ -380,7 +380,7 @@
 
 .lot-details-page__description-grid h2 {
   margin: 0 0 20px;
-  color: #000;
+  color: var(--color-heading);
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 500;
@@ -389,7 +389,7 @@
 
 .lot-details-page__description-card p {
   margin: 0 0 20px;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 20px;
   line-height: 26px;
 }
@@ -409,7 +409,7 @@
   justify-content: space-between;
   gap: 14px;
   padding-top: 0;
-  border-bottom: 1px solid #cbd5e1;
+  border-bottom: 1px solid var(--color-border-input);
   font-size: 16px;
   line-height: 20px;
 }
@@ -423,12 +423,12 @@
 }
 
 .lot-details-page__characteristics dt {
-  color: #68778d;
+  color: var(--color-muted);
 }
 
 .lot-details-page__characteristics dd {
   margin: 0;
-  color: #000;
+  color: var(--color-heading);
   text-align: right;
 }
 
@@ -438,7 +438,7 @@
 
 .lot-details-page__related h2 {
   margin: 0 0 30px;
-  color: #000;
+  color: var(--color-heading);
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 500;
@@ -495,8 +495,8 @@
   padding: 7px;
   border: 0;
   border-radius: 11px;
-  background: #fff;
-  color: #68778d;
+  background: var(--color-surface);
+  color: var(--color-muted);
   cursor: pointer;
 }
 
@@ -506,7 +506,7 @@
 }
 
 .lot-details-page .lot-card__favorite.is-active {
-  color: #2f5bea;
+  color: var(--color-primary);
 }
 
 /* The current catalog photos include Figma's badge/heart directly in the image. */
@@ -529,7 +529,7 @@
 
 .lot-details-page a:focus-visible,
 .lot-details-page button:focus-visible {
-  outline: 3px solid #2f5bea;
+  outline: 3px solid var(--color-primary);
   outline-offset: 3px;
 }
 

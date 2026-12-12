@@ -4,8 +4,8 @@
   height: 63px;
   align-items: center;
   overflow: hidden;
-  border: 2px solid #8b7cf6;
-  background: #fff;
+  border: 2px solid var(--color-benefits-border);
+  background: var(--color-benefits-surface);
 }
 
 .benefits__track {
@@ -35,7 +35,7 @@
 }
 
 .benefits__text {
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 26px;
   font-weight: 500;
@@ -69,19 +69,19 @@
 @media (max-width: 800px) {
   .benefits {
     height: 62px;
-    border-top: 1px solid #000;
-    border-bottom: 1px solid #000;
+    border-top: 1px solid var(--color-heading);
+    border-bottom: 1px solid var(--color-heading);
     border-right: 0;
     border-left: 0;
   }
 
   .benefits__text {
     font-size: 24px;
-    color: #000;
+    color: var(--color-heading);
   }
 
   .benefits__separator {
-    color: #000;
+    color: var(--color-heading);
   }
 }
 

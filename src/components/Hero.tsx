@@ -1,8 +1,11 @@
 import { Link } from 'react-router'
 import heroIllustration from '../assets/figma/hero-swap.png'
+import heroIllustrationDark from '../assets/figma/hero-swap-dark.png'
+import { useAppSelector } from '../app/hooks'
 import './Hero.css'
 
 function Hero() {
+  const dark = useAppSelector((state) => state.theme.mode === 'dark')
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero__inner">
@@ -41,10 +44,10 @@ function Hero() {
 
         <img
           className="hero__illustration"
-          src={heroIllustration}
+          src={dark ? heroIllustrationDark : heroIllustration}
           alt=""
-          width="654"
-          height="524"
+          width={dark ? 617 : 654}
+          height={dark ? 494 : 524}
         />
       </div>
     </section>

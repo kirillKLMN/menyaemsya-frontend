@@ -1,3 +1,5 @@
+@import './styles/tokens.css';
+
 @font-face {
   font-family: Onest;
   src: url('./assets/fonts/OnestRegular1602-hint.woff') format('woff');
@@ -38,24 +40,6 @@
   font-display: swap;
 }
 
-:root {
-  --color-primary: #2f5bea;
-  --color-purple: #6930a3;
-  --color-accent-blue: #8aa9ff;
-  --color-accent-lilac: #c082ff;
-  --color-accent-lilac-light: #cb97ff;
-  --color-heading: #000000;
-  --color-text: #14253e;
-  --color-muted: #68778d;
-  --color-neutral-gray: #5b5b5b;
-  --color-background: #f3f6fd;
-  --color-surface: #ffffff;
-
-  --font-body: 'Onest', sans-serif;
-  --font-heading: 'Ubuntu', sans-serif;
-  --font-accent: 'Snell Roundhand', cursive;
-}
-
 *,
 *::before,
 *::after {
@@ -64,6 +48,7 @@
 
 body {
   margin: 0;
+  background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-body);
 }

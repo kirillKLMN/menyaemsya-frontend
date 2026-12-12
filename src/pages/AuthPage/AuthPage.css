@@ -1,20 +1,19 @@
 .auth-app {
   min-height: 100vh;
-  background: #f3f6fd;
+  background: var(--color-background);
 }
 
 .auth-app .site-header {
-  border-bottom: 1px solid #dfe6ef;
-  background: #fff;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
   backdrop-filter: none;
 }
 
 .auth-screen {
   min-height: calc(100vh - 88px);
-  background:
-    radial-gradient(ellipse 65% 85% at 100% 9%, rgb(138 169 255 / 64%) 0%, transparent 78%),
+  background: radial-gradient(ellipse 65% 85% at 100% 9%, rgb(138 169 255 / 64%) 0%, transparent 78%),
     radial-gradient(ellipse 78% 95% at 0% 78%, rgb(192 130 255 / 47%) 0%, transparent 79%),
-    #fbfaff;
+    var(--color-auth-bg);
 }
 
 .auth-layout {
@@ -40,7 +39,7 @@
 .auth-intro__title {
   max-width: 552px;
   margin: 0;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: clamp(37px, 3.34vw, 48px);
   font-weight: 500;
@@ -50,7 +49,7 @@
 
 .auth-intro__description {
   margin: 24px 0 0;
-  color: #52617a;
+  color: var(--color-secondary-text);
   font-size: 18px;
   line-height: 27px;
 }
@@ -61,7 +60,7 @@
   bottom: 36px;
   left: 40px;
   margin: 0;
-  color: #52617a;
+  color: var(--color-secondary-text);
   font-size: 16px;
   line-height: 24px;
 }
@@ -69,9 +68,9 @@
 .auth-card {
   min-width: 0;
   padding: 32px 36px 42px;
-  border: 1px solid #e2e7f0;
+  border: 1px solid var(--color-card-border);
   border-radius: 24px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 8px 32px rgb(36 57 105 / 6%);
 }
 
@@ -82,7 +81,7 @@
 
 .auth-card__title {
   margin: 0 0 20px;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 36px;
   font-weight: 500;
@@ -103,7 +102,7 @@
 .auth-field > label {
   display: block;
   margin-bottom: 8px;
-  color: #14253e;
+  color: var(--color-text);
   font-size: 14px;
   line-height: 22px;
 }
@@ -115,32 +114,32 @@
   min-width: 0;
   height: 52px;
   padding: 0 16px;
-  border: 1px solid #dde3ee;
+  border: 1px solid var(--color-input-border);
   border-radius: 12px;
   outline: none;
-  background: #fafbfe;
-  color: #14253e;
+  background: var(--color-surface-input);
+  color: var(--color-text);
   font: 400 16px/22px var(--font-body);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .auth-field > input::placeholder,
 .auth-field__password-wrap > input::placeholder {
-  color: #8291a8;
+  color: var(--color-placeholder);
   opacity: 1;
 }
 
 /* Chrome/Edge must not replace Figma's input color with the blue autofill fill. */
 .auth-field > input:-webkit-autofill,
 .auth-field__password-wrap > input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #fafbfe inset;
-  -webkit-text-fill-color: #14253e;
-  caret-color: #14253e;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface-input) inset;
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
 }
 
 .auth-field > input:focus,
 .auth-field__password-wrap > input:focus {
-  border-color: #2f5bea;
+  border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgb(47 91 234 / 12%);
 }
 
@@ -168,7 +167,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #2f5bea;
+  color: var(--color-primary);
   font: 500 13px/22px var(--font-body);
   cursor: pointer;
 }
@@ -181,11 +180,11 @@
 }
 
 .auth-field__hint {
-  color: #68778d;
+  color: var(--color-muted);
 }
 
 .auth-field__error {
-  color: #c72d4d;
+  color: var(--color-danger-auth);
 }
 
 .auth-card__options {
@@ -202,7 +201,7 @@
   min-width: 0;
   align-items: flex-start;
   gap: 10px;
-  color: #14253e;
+  color: var(--color-text);
   font-size: 14px;
   line-height: 22px;
   cursor: pointer;
@@ -213,7 +212,7 @@
   height: 18px;
   flex: 0 0 18px;
   margin: 2px 0;
-  border: 1px solid #a7b2c5;
+  border: 1px solid var(--color-strong-border);
   border-radius: 5px;
   accent-color: #2f5bea;
   cursor: pointer;
@@ -224,7 +223,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #2f5bea;
+  color: var(--color-primary);
   font: 500 14px/22px var(--font-body);
   cursor: pointer;
 }
@@ -241,7 +240,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #2f5bea;
+  color: var(--color-primary);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -257,8 +256,8 @@
   border: 1px solid #b7c9ff;
   border-radius: 12px;
   margin: 20px 0 0;
-  background: #f3f6ff;
-  color: #1b397e;
+  background: var(--color-surface-blue);
+  color: var(--color-text-notice);
   font-size: 14px;
   line-height: 21px;
 }
@@ -277,7 +276,7 @@
   align-items: center;
   justify-content: center;
   padding: 12px 16px;
-  border: 1px solid #2f5bea;
+  border: 1px solid var(--color-primary);
   border-radius: 14px;
   font: 500 17px/26px var(--font-body);
   text-align: center;
@@ -287,13 +286,13 @@
 }
 
 .auth-card__submit {
-  background: #2f5bea;
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
 }
 
 .auth-card__switch {
-  background: #fff;
-  color: #2f5bea;
+  background: var(--color-surface);
+  color: var(--color-primary);
 }
 
 .auth-card__submit:hover {
@@ -301,7 +300,7 @@
 }
 
 .auth-card__switch:hover {
-  background: #f1f5ff;
+  background: var(--color-surface-blue-light);
 }
 
 .auth-card :focus-visible {
@@ -339,15 +338,14 @@
 @media (max-width: 800px) {
   .auth-app .site-header {
     border-bottom: 0;
-    background: #f3f6fd;
+    background: var(--color-background);
   }
 
   .auth-screen {
     min-height: calc(100svh - 66px);
-    background:
-      radial-gradient(ellipse 90% 60% at 86% 1%, rgb(138 169 255 / 40%), transparent 85%),
+    background: radial-gradient(ellipse 90% 60% at 86% 1%, rgb(138 169 255 / 40%), transparent 85%),
       radial-gradient(ellipse 100% 85% at 0% 46%, rgb(192 130 255 / 31%), transparent 86%),
-      #f9f9ff;
+      var(--color-auth-bg-mobile);
   }
 
   .auth-layout {
@@ -368,7 +366,7 @@
     width: 100%;
     max-width: none;
     margin: 51px 0 0;
-    color: #14253e;
+    color: var(--color-text);
     font-size: 32px;
     line-height: 38px;
     letter-spacing: -0.01em;
@@ -434,7 +432,7 @@
     order: 2;
     width: min(310px, 100%);
     margin: 88px auto 24px;
-    color: #52617a;
+    color: var(--color-secondary-text);
     font-size: 14px;
     line-height: 24px;
     text-align: center;
@@ -486,3 +484,12 @@
     font-size: 12px;
   }
 }
+
+/* Colors from the exported dark authorization frames; radial geometry is adapted to CSS. */
+:root[data-theme="dark"] .auth-screen {
+  background: radial-gradient(ellipse 75% 100% at 15% 25%, rgb(46 0 98 / 80%) 0%, rgb(38 0 82 / 80%) 47%, transparent 100%), radial-gradient(ellipse 70% 100% at 90% 82%, #00217d 0%, #002280 31%, #10131f 100%);
+}
+:root[data-theme="dark"] .auth-app .site-header { background: var(--color-header-glass); border-color: var(--color-header-border); }
+.auth-card { background: var(--color-auth-card); }
+.auth-card__title { color: var(--color-auth-title); }
+

@@ -4,8 +4,8 @@
   width: 100vw;
   margin-inline: calc(50% - 50vw);
   height: 88px;
-  border-bottom: 2px solid #dfe6ef;
-  background: rgba(255, 255, 255, 0.5);
+  border-bottom: 2px solid var(--color-header-border);
+  background: var(--color-header-glass);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   color: var(--color-text);
@@ -103,17 +103,17 @@
 
 .site-header__account-navigation .site-header__login {
   width: 103px;
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-surface-glass);
 }
 
 .site-header__account-navigation .site-header__register {
   width: 159px;
-  background: var(--color-primary);
-  color: var(--color-surface);
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
 }
 
 .site-header__account-navigation .site-header__register:hover {
-  color: var(--color-surface);
+  color: var(--color-on-brand);
   filter: brightness(0.94);
 }
 
@@ -163,7 +163,7 @@
   }
 
   .site-header__brand {
-    color: #16278f;
+    color: var(--color-nav-icon);
     font-size: 25px;
     letter-spacing: -0.007em;
   }
@@ -206,7 +206,7 @@
     height: 26px;
     align-items: center;
     gap: 12px;
-    color: #000;
+    color: var(--color-heading);
     font-size: 20px;
     line-height: 26px;
     letter-spacing: -0.007em;
@@ -217,7 +217,7 @@
     width: 25px;
     height: 25px;
     flex-shrink: 0;
-    color: #16278f;
+    color: var(--color-nav-icon);
   }
 
   .site-header__nav-chevron {
@@ -259,7 +259,7 @@
     border: 0;
     border-radius: 8px;
     background: transparent;
-    color: #16278f;
+    color: var(--color-nav-icon);
     cursor: pointer;
   }
 
@@ -275,4 +275,24 @@
     height: 24px;
     margin-left: auto;
   }
+}
+
+/* Desktop account actions and theme switch share one visual group. */
+@media (min-width: 801px) {
+  .site-header__inner { justify-content: initial; gap: clamp(12px, 2.084vw, 30px); }
+  .site-header__navigation { margin-inline: auto; }
+  .site-header__brand { flex-shrink: 0; }
+  .site-header__theme { flex-shrink: 0; }
+}
+@media (min-width: 801px) and (max-width: 980px) {
+  .site-header__inner { padding-inline: 20px; gap: 12px; }
+  .site-header__navigation { width: auto; }
+  .site-header__links { gap: 16px; }
+  .site-header__account-links { gap: 8px; }
+  .site-header__account-navigation .site-header__login { width: 82px; }
+  .site-header__account-navigation .site-header__register { width: 132px; }
+}
+@media (max-width: 800px) {
+  .site-header__theme { margin-left: auto; }
+  :root[data-theme="dark"] .site-header__menu-icon { filter: brightness(0) invert(1); }
 }

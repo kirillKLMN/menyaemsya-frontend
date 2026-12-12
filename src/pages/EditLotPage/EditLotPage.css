@@ -17,7 +17,7 @@
 .edit-lot-page .create-lot-page__chips button.is-selected {
   border-color: #a15bcc;
   background: #a15bcc;
-  color: #fff;
+  color: var(--color-on-brand);
 }
 
 .edit-lot-page__photos {
@@ -29,7 +29,7 @@
   right: 10px;
   width: 22px;
   height: 22px;
-  color: #2f5bea;
+  color: var(--color-primary);
   font-size: 19px;
   line-height: 20px;
 }
@@ -44,8 +44,8 @@
   gap: 3px;
   border: 2px dashed #aac3ff;
   border-radius: 10px;
-  background: #f1f6ff;
-  color: #2f5bea;
+  background: var(--color-surface-upload-edit);
+  color: var(--color-primary);
   font: 500 16px/22px var(--font-body);
   cursor: pointer;
 }
@@ -57,8 +57,8 @@
 }
 
 .edit-lot-page__add-photo:hover {
-  border-color: #2f5bea;
-  background: #e6efff;
+  border-color: var(--color-primary);
+  background: var(--color-surface-upload-edit-hover);
 }
 
 .edit-lot-page__characteristics-grid {
@@ -81,10 +81,10 @@
   height: 50px;
   margin-top: 20px;
   padding: 12px 20px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-input);
   border-radius: 9px;
-  background: #fff;
-  color: #14253e;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: 400 16px/22px var(--font-body);
 }
 
@@ -99,7 +99,7 @@
   margin-top: -12px;
   border: 0;
   background: transparent;
-  color: #bf3333;
+  color: var(--color-danger-edit);
   font-size: 23px;
   cursor: pointer;
 }
@@ -110,16 +110,16 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #2f5bea;
+  color: var(--color-primary);
   font: 500 20px/23px var(--font-body);
   cursor: pointer;
 }
 
 .edit-lot-page .create-lot-page__ai-button:not(:disabled) {
-  border-color: #2f5bea;
+  border-color: var(--color-primary);
   background: #4b72ed;
   box-shadow: 0 3px 14px rgb(47 91 234 / 25%);
-  color: #fff;
+  color: var(--color-on-brand);
 }
 
 .edit-lot-page__actions {
@@ -132,7 +132,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #f32727;
+  color: var(--color-danger-bright);
   font: 500 16px/21px var(--font-body);
   cursor: pointer;
 }
@@ -141,10 +141,10 @@
   min-width: 237px;
   min-height: 54px;
   padding: 14px 24px;
-  border: 1px solid #2f5bea;
+  border: 1px solid var(--color-primary);
   border-radius: 18px;
-  background: #2f5bea;
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
   font: 500 17px/24px var(--font-body);
   cursor: pointer;
 }
