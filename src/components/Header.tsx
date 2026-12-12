@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import menuIcon from '../assets/figma/menu-icon.svg'
+import { useAppSelector } from '../app/hooks'
+import { getInitials } from '../features/profile/profileSlice'
 import { ThemeSwitch } from './ThemeSwitch'
 import './Header.css'
 
@@ -10,6 +12,7 @@ type HeaderProps = {
 }
 
 function Header({ showDemoCatalogUser = false }: HeaderProps) {
+  const profileName = useAppSelector((state) => state.profile.name)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -93,6 +96,7 @@ function Header({ showDemoCatalogUser = false }: HeaderProps) {
             </ul>
           </nav>
 
+          {showDemoCatalogUser && <Link className="site-header__mobile-profile" to="/profile" onClick={closeMenu}>Личный кабинет</Link>}
           <nav className="site-header__account-navigation" aria-label="Учётная запись">
             <ul className="site-header__account-links">
               <li><Link className="site-header__login" to="/login" onClick={closeMenu}>Войти</Link></li>
@@ -102,10 +106,10 @@ function Header({ showDemoCatalogUser = false }: HeaderProps) {
         </div>
 
         {showDemoCatalogUser && (
-          <div className="site-header__demo-user" title="Демонстрационный профиль: авторизация пока не подключена">
-            <span className="site-header__demo-avatar" aria-hidden="true">АС</span>
-            <span>Алексей</span>
-          </div>
+          <Link className="site-header__demo-user" to="/profile" onClick={closeMenu} title="Демонстрационный личный кабинет">
+            <span className="site-header__demo-avatar" aria-hidden="true">{getInitials(profileName)}</span>
+            <span>{profileName.trim().split(/\s+/)[0]}</span>
+          </Link>
         )}
 
         <div className="site-header__theme"><ThemeSwitch /></div>

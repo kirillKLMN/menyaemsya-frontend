@@ -99,7 +99,7 @@ function CatalogPage() {
         const matchesPhoto = !filters.withPhotos || lot.hasPhoto
         const matchesPayment = !filters.withExtraPayment || lot.acceptsExtraPayment
 
-        return matchesText && matchesCategory && matchesCity && matchesType && matchesPrice
+        return !lot.offerOnly && matchesText && matchesCategory && matchesCity && matchesType && matchesPrice
           && matchesCondition && matchesPhoto && matchesPayment
       })
       .sort((first, second) => {

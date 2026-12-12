@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { LotCard } from '../../components/LotCard'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { DEMO_USER_ID } from '../../features/profile/profileSlice'
 import { toggleFavorite } from '../../features/favorites/favoritesSlice'
 import bikePhoto from '../../assets/figma/lot-bike-raw.png'
 import bikeCoverThumbnail from '../../assets/lot-details/bike-cover-thumb.png'
@@ -85,10 +86,10 @@ function LotDetailsPage() {
               {currentPhoto?.src ? (
                 <img src={currentPhoto.src} alt={currentPhoto.label} />
               ) : (
-                <div className="lot-details-page__image-unavailable">Дополнительное фото появится после экспорта из Figma</div>
+                <div className="lot-details-page__image-unavailable">Фотография недоступна</div>
               )}
               <span className="lot-details-page__type-badge">{lot.type === 'product' ? 'Товар' : 'Услуга'}</span>
-              <span className="lot-details-page__image-counter">{Math.min(selectedPhoto + 1, gallery.length)} / {gallery.length}</span>
+              {gallery.length > 0 && <span className="lot-details-page__image-counter">{Math.min(selectedPhoto + 1, gallery.length)} / {gallery.length}</span>}
             </div>
 
             <div className="lot-details-page__thumbnails" aria-label="Выбрать фотографию">
@@ -125,7 +126,7 @@ function LotDetailsPage() {
               </div>
               <div className="lot-details-page__actions">
                 <div className="lot-details-page__offer-row">
-                  <Link to="/login" className="lot-details-page__offer">Предложить обмен</Link>
+                  <Link to={lot.ownerId === DEMO_USER_ID ? `/lots/${lot.id}/edit` : `/lots/${lot.id}/exchange`} className="lot-details-page__offer">{lot.ownerId === DEMO_USER_ID ? 'Редактировать лот' : 'Предложить обмен'}</Link>
                   <button
                     type="button"
                     className={`lot-details-page__favorite${isFavorite ? ' is-active' : ''}`}
@@ -140,10 +141,10 @@ function LotDetailsPage() {
               </div>
             </div>
             <div className="lot-details-page__seller-card">
-              <div className="lot-details-page__seller-avatar" aria-hidden="true">АС</div>
+              <div className="lot-details-page__seller-avatar" aria-hidden="true">{lot.ownerName ? lot.ownerName.split(' ').map((part) => part[0]).join('') : 'АС'}</div>
               <div>
-                <h2>Алексей С.</h2>
-                <p><span className="lot-details-page__star" aria-hidden="true">★</span> 4,9</p>
+                <h2>{lot.ownerName ?? 'Алексей С.'}</h2>
+                {!lot.offerOnly && <p><span className="lot-details-page__star" aria-hidden="true">★</span> 4,9</p>}
               </div>
             </div>
           </aside>
