@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import './CreateLotPage.css'
 
 type LotType = 'product' | 'service'
@@ -62,10 +62,10 @@ const characteristicsByCategory: Record<CategoryId, string[]> = {
   sport: ['Вид спорта', 'Размер / модель'],
 }
 
-function loadDraft(): Draft {
+function loadDraft(fallback: Draft = initialDraft): Draft {
   try {
     const saved = localStorage.getItem(DRAFT_STORAGE_KEY)
-    if (!saved) return initialDraft
+    if (!saved) return fallback
     const parsed: unknown = JSON.parse(saved)
     if (!parsed || typeof parsed !== 'object') return initialDraft
     const data = parsed as Partial<Draft>
@@ -96,10 +96,12 @@ function validate(draft: Draft): Errors {
 }
 
 function CreateLotPage() {
+  const [searchParams] = useSearchParams()
+  const isDemoDraft = searchParams.get('draft') === 'air-fryer'
   const formId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const allocatedUrls = useRef<Set<string>>(new Set())
-  const [draft, setDraft] = useState<Draft>(loadDraft)
+  const [draft, setDraft] = useState<Draft>(() => loadDraft(isDemoDraft ? { ...initialDraft, category: 'home', title: 'Аэрогриль', description: 'Аэрогриль в хорошем состоянии.', condition: 'good', price: '10000', desiredExchange: 'духовой шкаф' } : initialDraft))
   const [photos, setPhotos] = useState<Photo[]>([])
   const [errors, setErrors] = useState<Errors>({})
   const [photoError, setPhotoError] = useState('')
@@ -200,7 +202,7 @@ function CreateLotPage() {
     <main className="create-lot-page">
       <div className="create-lot-page__container">
         <nav className="create-lot-page__breadcrumbs" aria-label="Хлебные крошки">
-          Личный кабинет <span aria-hidden="true">/</span> <span aria-current="page">Создать лот</span>
+          <Link to="/profile">Личный кабинет</Link> <span aria-hidden="true">/</span> <span aria-current="page">Создать лот</span>
         </nav>
 
         <h1 className="create-lot-page__title">Создать лот</h1>

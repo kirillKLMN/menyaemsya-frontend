@@ -296,3 +296,10 @@
   .site-header__theme { margin-left: auto; }
   :root[data-theme="dark"] .site-header__menu-icon { filter: brightness(0) invert(1); }
 }
+
+.site-header__demo-user { text-decoration: none; }
+.site-header__mobile-profile { display: none; }
+@media (max-width: 800px) {
+  .site-header--catalog-demo .site-header__account-navigation { display: none; }
+  .site-header--catalog-demo .site-header__mobile-profile { display: block; color: var(--color-primary); font-size: 20px; text-decoration: none; }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useAppSelector } from '../../app/hooks'
 import type { CatalogLot } from '../../data/catalogLots'
 import bikePhoto from '../../assets/figma/lot-bike-raw.png'
@@ -215,7 +215,7 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
     <main className="create-lot-page edit-lot-page">
       <div className="create-lot-page__container">
         <nav className="create-lot-page__breadcrumbs" aria-label="Хлебные крошки">
-          Личный кабинет <span aria-hidden="true">/</span> <span aria-current="page">Редактировать лот</span>
+          <Link to="/profile">Личный кабинет</Link> <span aria-hidden="true">/</span> <span aria-current="page">Редактировать лот</span>
         </nav>
         <h1 className="create-lot-page__title">Редактировать лот</h1>
 
