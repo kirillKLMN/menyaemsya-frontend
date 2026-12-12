@@ -1,3 +1,4 @@
+import { AiEstimateField } from '../../features/ai-estimation/AiEstimateField'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -195,7 +196,6 @@ function CreateLotPage() {
     setNotice('Форма заполнена. Публикация объявления станет доступна после подключения API. Пока можно сохранить черновик.')
   }
 
-  const canEstimate = Boolean(draft.title.trim() && draft.category)
   const categoryFields = draft.category ? characteristicsByCategory[draft.category] : []
 
   return (
@@ -309,16 +309,11 @@ function CreateLotPage() {
           <section className="create-lot-page__card create-lot-page__price-card" aria-labelledby="create-price-heading">
             <h2 id="create-price-heading">Стоимость и обмен</h2>
             <p className="create-lot-page__section-note">Стоимость — ориентир, предлагайте равноценный обмен или договоритесь о доплате.</p>
-            <div className="create-lot-page__field-group">
-              <label className="create-lot-page__label" htmlFor={`${formId}-price`}>Ориентировочная стоимость, ₽</label>
-              <div className="create-lot-page__price-row">
-                <input id={`${formId}-price`} inputMode="numeric" value={draft.price} placeholder="Например, 1 000" onChange={(event) => { if (/^\d*$/.test(event.target.value)) update('price', event.target.value) }} />
-                <button type="button" className="create-lot-page__ai-button" disabled={!canEstimate} onClick={() => setNotice('ИИ-оценка появится после подключения сервиса оценки на бэкенде.')}>✦ Оценить с помощью ИИ</button>
-              </div>
-            </div>
-            <div className="create-lot-page__hint create-lot-page__ai-hint">
-              {canEstimate ? 'Название и категория указаны — после подключения API здесь появится результат ИИ-оценки.' : 'Заполните название и категорию — кнопка оценки станет активной. Результат появится здесь.'}
-            </div>
+            <AiEstimateField
+              input={{ title: draft.title, category: draft.category, type: draft.type, condition: draft.type === 'product' ? draft.condition : '', description: draft.description, characteristics: draft.characteristics }}
+              price={draft.price}
+              onPriceChange={(price) => update('price', price)}
+            />
             <div className="create-lot-page__field-group create-lot-page__last-field">
               <label className="create-lot-page__label" htmlFor={`${formId}-wanted`}>Желаемый обмен</label>
               <input id={`${formId}-wanted`} value={draft.desiredExchange} placeholder="Что хотите получить взамен" onChange={(event) => update('desiredExchange', event.target.value)} aria-invalid={Boolean(errors.desiredExchange)} />
