@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import menuIcon from '../assets/figma/menu-icon.svg'
+import { ThemeSwitch } from './ThemeSwitch'
 import './Header.css'
 
 type HeaderProps = {
@@ -18,8 +19,22 @@ function Header({ showDemoCatalogUser = false }: HeaderProps) {
       if (event.key === 'Escape') setIsMenuOpen(false)
     }
 
+    const desktop = window.matchMedia('(min-width: 801px)')
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function handleViewportChange(event: MediaQueryListEvent) {
+      if (event.matches) setIsMenuOpen(false)
+    }
+
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    desktop.addEventListener('change', handleViewportChange)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+      desktop.removeEventListener('change', handleViewportChange)
+    }
   }, [isMenuOpen])
 
   function closeMenu() {
@@ -92,6 +107,8 @@ function Header({ showDemoCatalogUser = false }: HeaderProps) {
             <span>Алексей</span>
           </div>
         )}
+
+        <div className="site-header__theme"><ThemeSwitch /></div>
 
         <button
           className="site-header__menu-toggle"

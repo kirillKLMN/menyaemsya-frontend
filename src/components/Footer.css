@@ -1,6 +1,6 @@
 .site-footer {
   width: 100%;
-  background: #f3f6fd;
+  background: var(--color-background);
 }
 
 .site-footer__container {
@@ -17,7 +17,7 @@
 
 .site-footer__copyright {
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.4;
@@ -28,7 +28,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  color: #68778d;
+  color: var(--color-muted);
   font-family: var(--font-body);
   font-size: 14px;
   line-height: 1.4;
@@ -51,26 +51,41 @@
 .site-footer__navigation > * + *::before {
   content: '·';
   margin-right: 8px;
-  color: #68778d;
+  color: var(--color-muted);
 }
 
 @media (max-width: 800px) {
   .site-footer {
-    background: #eee;
+    background: var(--color-background);
   }
 
   .site-footer__container {
     min-height: 159px;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: space-between;
+    justify-content: center;
     gap: 20px;
-    padding: 40px 20px;
+    padding: 0 20px;
   }
 
   .site-footer__copyright,
   .site-footer__navigation {
-    color: #848484;
-    font-size: 20px;
+    color: var(--color-footer-muted);
+    font-size: 14px;
+    line-height: 18px;
+  }
+}
+
+/* Desktop footer geometry from Figma frames 58:22 and 382:3. */
+@media (min-width: 801px) {
+  .site-footer__container {
+    min-height: 204px;
+    padding-bottom: 51px;
+  }
+
+  .site-footer__copyright,
+  .site-footer__navigation {
+    font-size: 15px;
+    line-height: 19.125px;
   }
 }

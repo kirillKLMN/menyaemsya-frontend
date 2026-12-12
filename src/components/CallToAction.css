@@ -2,8 +2,8 @@
   width: 100%;
   background: linear-gradient(
     90deg,
-    #2f5bea 0%,
-    #7c9bff 100%
+    var(--color-cta-start) 0%,
+    var(--color-cta-end) 100%
   );
 }
 
@@ -20,7 +20,7 @@
 }
 
 .call-to-action__title {
-  max-width: 850px;
+  max-width: 750px;
   margin: 0;
   color: #fff;
   font-family: var(--font-heading);
@@ -54,7 +54,7 @@
 
 @media (max-width: 800px) {
   .call-to-action {
-    background: linear-gradient(180deg, #2f5bea 0%, #7c9bff 100%);
+    background: linear-gradient(180deg, var(--color-cta-start) 0%, var(--color-cta-end) 100%);
   }
 
   .call-to-action__container {

@@ -89,13 +89,13 @@
 
 .hero__button--primary {
   min-width: 154px;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
 }
 
 .hero__button--secondary {
   min-width: 207px;
-  background: rgb(255 255 255 / 30%);
+  background: var(--color-surface-glass);
   color: var(--color-primary);
 }
 
@@ -104,7 +104,7 @@
 }
 
 .hero__button--secondary:hover {
-  background: rgb(255 255 255 / 70%);
+  background: var(--color-surface-glass-hover);
 }
 
 .hero__button:focus-visible {
@@ -170,7 +170,7 @@
   .hero__description {
     font-size: 14px;
     line-height: 1.55;
-    color: #434343;
+    color: var(--color-hero-muted);
   }
 
   .hero__actions {
@@ -196,7 +196,7 @@
     flex: 0 1 160px;
     min-width: 0;
     border-color: var(--color-primary);
-    background: rgb(255 255 255 / 50%);
+    background: var(--color-surface-glass-mobile);
     color: var(--color-primary);
   }
 
@@ -216,4 +216,11 @@
     flex: 0 0 48px;
     width: 100%;
   }
+}
+
+@media (min-width: 801px) {
+  :root[data-theme="dark"] .hero__illustration { flex-basis: 617px; width: min(45vw, 617px); }
+}
+@media (max-width: 800px) {
+  :root[data-theme="dark"] .hero { background: linear-gradient(139deg, #25203f, #172c49); }
 }

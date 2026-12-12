@@ -20,7 +20,7 @@
 
 .fresh-lots__title {
   margin: 0;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 38px;
   font-weight: 500;
@@ -28,7 +28,7 @@
 }
 
 .fresh-lots__catalog {
-  color: #2f5bea;
+  color: var(--color-primary);
   font-family: var(--font-heading);
   font-size: 17px;
   font-weight: 500;
@@ -66,7 +66,7 @@
   }
 
   .fresh-lots__title {
-    color: #000;
+    color: var(--color-heading);
     font-family: var(--font-heading);
     font-size: 28px;
     font-weight: 500;

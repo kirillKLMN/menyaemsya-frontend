@@ -1,7 +1,6 @@
 .home-page {
   min-height: 100vh;
-  background:
-    linear-gradient(
+  background: linear-gradient(
       123deg,
       rgb(192 130 255 / 25%),
       rgb(138 169 255 / 25%)
@@ -25,5 +24,11 @@
   .home-page__temporary-lots {
     grid-template-columns: 1fr;
     padding: 60px 20px;
+  }
+}
+
+@media (min-width: 801px) {
+  :root[data-theme="dark"] .home-page {
+    background: linear-gradient(123deg, #25203f, #172c49) top center / 100% 688px no-repeat, var(--color-background);
   }
 }

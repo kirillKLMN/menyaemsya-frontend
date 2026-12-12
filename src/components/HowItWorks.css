@@ -40,27 +40,27 @@
 }
 
 .how-it-works__card--lilac {
-  border-color: #e5dcf9;
+  border-color: var(--color-step-border-lilac);
   background: radial-gradient(ellipse 120px 95px at 80% 18%, rgb(197 178 255 / 65%), transparent 82%),
-    linear-gradient(136deg, #fff 14%, #f9f6ff 86%);
+    linear-gradient(136deg, var(--color-surface) 14%, var(--color-step-lilac) 86%);
 }
 
 .how-it-works__card--blue {
-  border-color: #dde8fa;
+  border-color: var(--color-step-border-blue);
   background: radial-gradient(ellipse 120px 95px at 80% 18%, rgb(175 211 255 / 70%), transparent 82%),
-    linear-gradient(136deg, #fff 14%, #f5f9ff 86%);
+    linear-gradient(136deg, var(--color-surface) 14%, var(--color-step-blue) 86%);
 }
 
 .how-it-works__card--peach {
-  border-color: #f4e3d5;
+  border-color: var(--color-step-border-peach);
   background: radial-gradient(ellipse 120px 95px at 80% 18%, rgb(197 178 255 / 68%), transparent 82%),
-    linear-gradient(136deg, #fff 14%, #fff9f3 86%);
+    linear-gradient(136deg, var(--color-surface) 14%, var(--color-step-peach) 86%);
 }
 
 .how-it-works__card--mint {
-  border-color: #d9ece2;
+  border-color: var(--color-step-border-mint);
   background: radial-gradient(ellipse 120px 95px at 80% 18%, rgb(175 211 255 / 65%), transparent 82%),
-    linear-gradient(136deg, #fff 14%, #f4fbf7 86%);
+    linear-gradient(136deg, var(--color-surface) 14%, var(--color-step-mint) 86%);
 }
 
 .how-it-works__number {
@@ -95,7 +95,7 @@
 
 .how-it-works__card-title {
   margin: 0;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 500;
@@ -104,7 +104,7 @@
 
 .how-it-works__card-description {
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-family: var(--font-body);
   font-size: 16px;
   font-weight: 400;
@@ -216,3 +216,9 @@
     font-size: 14px;
   }
 }
+
+/* Dark gradients use the two variants from frame 382:3. */
+:root[data-theme="dark"] .how-it-works__card--lilac,
+:root[data-theme="dark"] .how-it-works__card--peach { background: linear-gradient(136deg, #2b2543, #211d33); }
+:root[data-theme="dark"] .how-it-works__card--blue,
+:root[data-theme="dark"] .how-it-works__card--mint { background: linear-gradient(136deg, #1d2d44, #192333); }

@@ -1,12 +1,12 @@
 .create-lot-app {
   min-height: 100vh;
-  background: #f3f6fd;
+  background: var(--color-background);
 }
 
 @media (min-width: 801px) {
   .create-lot-app .site-header {
-    border-bottom: 1px solid #dfe6ef;
-    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
     backdrop-filter: none;
   }
 
@@ -15,7 +15,7 @@
   }
 
   .create-lot-app .site-header__navigation a[href$='/catalog'] {
-    color: #2f5bea;
+    color: var(--color-primary);
   }
 }
 
@@ -26,8 +26,8 @@
 
 .create-lot-page {
   min-height: 2429px;
-  color: #14253e;
-  background: #f3f6fd;
+  color: var(--color-text);
+  background: var(--color-background);
   font-family: var(--font-body);
 }
 
@@ -41,14 +41,14 @@
 .create-lot-page__breadcrumbs {
   display: flex;
   gap: 6px;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 18px;
 }
 
 .create-lot-page__title {
   margin: 40px 0 30px;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 32px;
   font-weight: 500;
@@ -59,9 +59,9 @@
   min-width: 0;
   margin-top: 30px;
   padding: 40px 30px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--color-border);
   border-radius: 20px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .create-lot-page__card:first-of-type {
@@ -70,7 +70,7 @@
 
 .create-lot-page__card h2 {
   margin: 0;
-  color: #000;
+  color: var(--color-heading);
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 500;
@@ -87,7 +87,7 @@
 
 .create-lot-page__label {
   display: block;
-  color: #000;
+  color: var(--color-heading);
   font-size: 17px;
   font-weight: 500;
   line-height: 20px;
@@ -102,11 +102,11 @@
   min-width: 0;
   margin-top: 20px;
   padding: 13px 20px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-input);
   border-radius: 9px;
   outline: none;
-  background: #fff;
-  color: #14253e;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: 400 16px/22px var(--font-body);
 }
 
@@ -123,7 +123,7 @@
 
 .create-lot-page input::placeholder,
 .create-lot-page textarea::placeholder {
-  color: #8090a8;
+  color: var(--color-placeholder-alt);
   opacity: 1;
 }
 
@@ -131,7 +131,7 @@
 .create-lot-page textarea:focus-visible,
 .create-lot-page button:focus-visible,
 .create-lot-page a:focus-visible {
-  outline: 2px solid #2f5bea;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .create-lot-page__label-row > span {
-  color: #8090a8;
+  color: var(--color-placeholder-alt);
   font-size: 14px;
   line-height: 20px;
 }
@@ -162,7 +162,7 @@
   margin-top: 20px;
   padding: 3px;
   border-radius: 10px;
-  background: #faf3ff;
+  background: var(--color-surface-lilac);
 }
 
 .create-lot-page__type-control button {
@@ -170,14 +170,14 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #68778d;
+  color: var(--color-muted);
   font: 400 16px/20px var(--font-body);
   cursor: pointer;
 }
 
 .create-lot-page__type-control button.is-selected {
-  background: #f0ddff;
-  color: #58218a;
+  background: var(--color-surface-lilac-selection);
+  color: var(--color-text-lilac-strong);
 }
 
 .create-lot-page__chips {
@@ -193,28 +193,28 @@
   padding: 10px 22px;
   border: 1px solid #b694d5;
   border-radius: 24px;
-  background: #fff;
-  color: #14253e;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: 400 16px/24px var(--font-body);
   cursor: pointer;
 }
 
 .create-lot-page__chips button.is-selected {
   border-color: #9658c8;
-  background: #f0ddff;
-  color: #58218a;
+  background: var(--color-surface-lilac-selection);
+  color: var(--color-text-lilac-strong);
 }
 
 .create-lot-page__error {
   margin: 8px 0 0;
-  color: #b52828;
+  color: var(--color-danger);
   font-size: 13px;
   line-height: 19px;
 }
 
 .create-lot-page__section-note {
   margin: 18px 0 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 16px;
   line-height: 20px;
 }
@@ -242,17 +242,17 @@
   margin-top: 16px;
   border: 2px dashed #a6c2ff;
   border-radius: 10px;
-  background: #eff5ff;
+  background: var(--color-surface-upload);
 }
 
 .create-lot-page__dropzone.is-dragging {
-  border-color: #2f5bea;
-  background: #e4edff;
+  border-color: var(--color-primary);
+  background: var(--color-surface-upload-hover);
 }
 
 .create-lot-page__dropzone p {
   margin: 0;
-  color: #000;
+  color: var(--color-heading);
   font-size: 16px;
   font-weight: 500;
 }
@@ -261,10 +261,10 @@
   min-width: 211px;
   min-height: 47px;
   padding: 10px 20px;
-  border: 1px solid #2f5bea;
+  border: 1px solid var(--color-primary);
   border-radius: 18px;
-  background: #fff;
-  color: #2f5bea;
+  background: var(--color-surface);
+  color: var(--color-primary);
   font: 500 16px/23px var(--font-body);
   cursor: pointer;
 }
@@ -287,7 +287,7 @@
   aspect-ratio: 170 / 170;
   overflow: hidden;
   border-radius: 10px;
-  background: #f1f7fd;
+  background: var(--color-surface-photo);
 }
 
 .create-lot-page__photo-slot img {
@@ -305,8 +305,8 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #fff;
-  color: #14253e;
+  background: var(--color-surface);
+  color: var(--color-text);
   font-size: 22px;
   cursor: pointer;
 }
@@ -317,8 +317,8 @@
   left: 8px;
   padding: 4px 8px;
   border-radius: 5px;
-  background: #2f5bea;
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
   font-size: 11px;
 }
 
@@ -333,8 +333,8 @@
   margin-top: 15px;
   padding: 15px 20px;
   border-radius: 10px;
-  background: #faf3ff;
-  color: #68778d;
+  background: var(--color-surface-lilac);
+  color: var(--color-muted);
   font-size: 15px;
   line-height: 21px;
 }
@@ -347,7 +347,7 @@
 }
 
 .create-lot-page__characteristics-fields label span {
-  color: #14253e;
+  color: var(--color-text);
   font-size: 15px;
   font-weight: 500;
 }
@@ -379,17 +379,17 @@
 .create-lot-page__ai-button {
   min-height: 50px;
   padding: 10px 16px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border-input);
   border-radius: 10px;
-  background: #fff;
-  color: #14253e;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: 400 16px/22px var(--font-body);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .create-lot-page__ai-button:disabled {
-  color: #68778d;
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
@@ -406,8 +406,8 @@
   padding: 16px 20px;
   border: 1px solid #bacafa;
   border-radius: 12px;
-  background: #edf3ff;
-  color: #23449e;
+  background: var(--color-surface-notice);
+  color: var(--color-text-blue-strong);
   font-size: 15px;
   line-height: 22px;
 }
@@ -421,7 +421,7 @@
 }
 
 .create-lot-page__cancel {
-  color: #14253e;
+  color: var(--color-text);
   font-size: 16px;
   font-weight: 500;
   text-decoration: none;
@@ -442,15 +442,15 @@
 }
 
 .create-lot-page__save {
-  border: 1px solid #2f5bea;
-  background: #fff;
-  color: #2f5bea;
+  border: 1px solid var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary);
 }
 
 .create-lot-page__publish {
-  border: 1px solid #2f5bea;
-  background: #2f5bea;
-  color: #fff;
+  border: 1px solid var(--color-primary);
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
 }
 
 .create-lot-page__publish:hover {

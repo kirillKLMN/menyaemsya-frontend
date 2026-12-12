@@ -9,8 +9,8 @@
 
 @media (min-width: 801px) {
   .catalog-app .site-header {
-    border-bottom: 1px solid #dfe6ef;
-    background: #f4f1ff;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-header-tint);
   }
 
   .catalog-app .site-header--catalog-demo .site-header__account-navigation {
@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #000;
+  color: var(--color-heading);
   font: 500 18px var(--font-heading);
 }
 
@@ -32,8 +32,8 @@
   height: 54px;
   place-items: center;
   border-radius: 50%;
-  background: #f1d9ff;
-  color: #7b35aa;
+  background: var(--color-surface-lilac-strong);
+  color: var(--color-text-lilac);
   font-size: 22px;
 }
 
@@ -53,14 +53,14 @@
 .catalog-page__hero {
   min-height: 352px;
   padding: 24px 0 32px;
-  background: linear-gradient(110deg, #e7dcff 0%, #dde7ff 100%);
+  background: linear-gradient(90deg, var(--color-banner-lilac) 0%, var(--color-banner-blue) 100%);
 }
 
 .catalog-page__breadcrumbs {
   display: flex;
   gap: 10px;
   align-items: center;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 18px;
 }
@@ -76,7 +76,7 @@
 
 .catalog-page__hero h1 {
   margin: 18px 0 8px;
-  color: #14253e;
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: 48px;
   font-weight: 500;
@@ -85,7 +85,7 @@
 
 .catalog-page__subtitle {
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 20px;
   line-height: 26px;
 }
@@ -104,9 +104,9 @@
   min-width: 0;
   align-items: center;
   height: 60px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--color-border);
   border-radius: 18px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .catalog-page__search {
@@ -119,7 +119,7 @@
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-  color: #68778d;
+  color: var(--color-muted);
 }
 
 .catalog-page__search input {
@@ -134,7 +134,7 @@
 }
 
 .catalog-page__search input::placeholder {
-  color: #68778d;
+  color: var(--color-muted);
 }
 
 .catalog-page__search button {
@@ -143,8 +143,8 @@
   flex-shrink: 0;
   border: 0;
   border-radius: 15px;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
   font: 500 17px var(--font-body);
   cursor: pointer;
 }
@@ -167,7 +167,7 @@
   appearance: none;
   border: 0;
   background: transparent;
-  color: #14253e;
+  color: var(--color-text);
   font: 400 17px var(--font-body);
   cursor: pointer;
 }
@@ -202,16 +202,16 @@
   flex-shrink: 0;
   border: 1px solid #aa8ac7;
   border-radius: 30px;
-  background: #fff;
-  color: #14253e;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: 400 17px var(--font-body);
   cursor: pointer;
 }
 
 .catalog-page__categories button.is-active {
   border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
   font-weight: 500;
 }
 
@@ -233,9 +233,9 @@
 
 .catalog-filters {
   padding: 22px 21px 40px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--color-border);
   border-radius: 20px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .catalog-page__sidebar > .catalog-filters {
@@ -248,12 +248,12 @@
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 21px;
-  border-bottom: 1px solid #dfe6ef;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .catalog-filters__header h3 {
   margin: 0;
-  color: #14253e;
+  color: var(--color-text);
   font: 500 24px var(--font-heading);
 }
 
@@ -271,14 +271,14 @@
   margin: 0;
   padding: 19px 0 20px;
   border: 0;
-  border-bottom: 1px solid #dfe6ef;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .catalog-filters__group legend {
   float: left;
   width: 100%;
   margin-bottom: 14px;
-  color: #14253e;
+  color: var(--color-text);
   font-size: 17px;
   font-weight: 500;
 }
@@ -289,7 +289,7 @@
   clear: both;
   padding: 4px;
   border-radius: 12px;
-  background: #f3f6fd;
+  background: var(--color-background);
 }
 
 .catalog-filters__segments button {
@@ -298,14 +298,14 @@
   border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
-  color: #68778d;
+  color: var(--color-muted);
   font: 400 14px var(--font-body);
   cursor: pointer;
 }
 
 .catalog-filters__segments button.is-active {
-  border-color: #dfe6ef;
-  background: #fff;
+  border-color: var(--color-border);
+  background: var(--color-surface);
   color: var(--color-primary);
 }
 
@@ -320,19 +320,19 @@
   min-width: 0;
   height: 46px;
   padding: 0 13px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--color-border);
   border-radius: 13px;
   color: var(--color-text);
   font: 400 15px var(--font-body);
 }
 
 .catalog-filters__price-fields input::placeholder {
-  color: #68778d;
+  color: var(--color-muted);
 }
 
 .catalog-filters__hint {
   margin: 11px 0 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 1.35;
 }
@@ -347,7 +347,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #14253e;
+  color: var(--color-text);
   font-size: 15px;
   cursor: pointer;
 }
@@ -370,8 +370,8 @@
   margin-top: 12px;
   border: 0;
   border-radius: 13px;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
   font: 500 16px var(--font-body);
   cursor: pointer;
 }
@@ -381,18 +381,18 @@
   min-height: 128px;
   padding: 22px 19px;
   border-radius: 20px;
-  background: #ebe7ff;
+  background: var(--color-surface-filter);
 }
 
 .catalog-page__price-note h3 {
   margin: 0 0 10px;
-  color: #14253e;
+  color: var(--color-text);
   font: 500 17px var(--font-heading);
 }
 
 .catalog-page__price-note p {
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 1.35;
 }
@@ -407,13 +407,13 @@
 
 .catalog-page__result-heading h2 {
   margin: 0 0 4px;
-  color: #14253e;
+  color: var(--color-text);
   font: 500 28px/1.2 var(--font-heading);
 }
 
 .catalog-page__result-heading p {
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 14px;
 }
 
@@ -479,7 +479,7 @@
 
 .catalog-page .lot-card__meta {
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 15px;
 }
@@ -496,8 +496,8 @@
   padding: 7px;
   border: 0;
   border-radius: 11px;
-  background: #fff;
-  color: #68778d;
+  background: var(--color-surface);
+  color: var(--color-muted);
   cursor: pointer;
 }
 
@@ -507,7 +507,7 @@
 }
 
 .catalog-page .lot-card__favorite.is-active {
-  color: #2f5bea;
+  color: var(--color-primary);
 }
 
 /* В трех новых экспортированных фото Figma плашка и сердечко уже являются
@@ -540,7 +540,7 @@
 
 .catalog-page__pagination p {
   margin: 0;
-  color: #68778d;
+  color: var(--color-muted);
   font-size: 14px;
 }
 
@@ -556,18 +556,18 @@
   align-items: center;
   justify-content: center;
   padding: 0 12px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--color-border);
   border-radius: 13px;
-  background: #fff;
-  color: #14253e;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: 400 16px var(--font-body);
   cursor: pointer;
 }
 
 .catalog-page__pagination button.is-active {
   border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
 }
 
 .catalog-page__pagination .catalog-page__pagination-next {
@@ -585,9 +585,9 @@
 .catalog-page__empty {
   min-height: 320px;
   padding: 48px;
-  border: 1px solid #dfe6ef;
+  border: 1px solid var(--color-border);
   border-radius: 18px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .catalog-page__empty h3 {
@@ -596,7 +596,7 @@
 }
 
 .catalog-page__empty p {
-  color: #68778d;
+  color: var(--color-muted);
 }
 
 .catalog-page__empty button {
@@ -604,8 +604,8 @@
   padding: 0 18px;
   border: 0;
   border-radius: 12px;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
   cursor: pointer;
 }
 
@@ -613,7 +613,7 @@
   position: relative;
   height: 236px;
   overflow: hidden;
-  background: linear-gradient(100deg, #2f5bea, #6284f6);
+  background: linear-gradient(100deg, var(--color-brand-fill), #6284f6);
 }
 
 .catalog-page__map-cta picture {
@@ -644,7 +644,7 @@
   left: 0;
   width: 470px;
   margin: 0;
-  color: #fff;
+  color: var(--color-on-brand);
   font: 500 38px/1.2 var(--font-heading);
 }
 
@@ -658,8 +658,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 18px;
-  background: #fff;
-  color: #000;
+  background: var(--color-surface);
+  color: var(--color-heading);
   font: 500 22px var(--font-body);
   text-decoration: none;
 }
@@ -706,7 +706,7 @@
   .catalog-page__hero {
     min-height: 330px;
     padding: 20px 0;
-    background: linear-gradient(120deg, #ebe0ff, #dee7ff);
+    background: linear-gradient(120deg, var(--color-banner-lilac-mobile), var(--color-banner-blue-mobile));
   }
 
   .catalog-page__breadcrumbs {
@@ -831,10 +831,10 @@
     align-items: center;
     gap: 9px;
     padding: 0 10px;
-    border: 1px solid #dfe6ef;
+    border: 1px solid var(--color-border);
     border-radius: 11px;
-    background: #fff;
-    color: #14253e;
+    background: var(--color-surface);
+    color: var(--color-text);
     font: 400 14px var(--font-body);
     cursor: pointer;
   }
@@ -851,8 +851,8 @@
     place-items: center;
     margin-left: auto;
     border-radius: 50%;
-    background: var(--color-primary);
-    color: #fff;
+    background: var(--color-brand-fill);
+    color: var(--color-on-brand);
     font-size: 12px;
   }
 
@@ -985,7 +985,7 @@
     max-height: 90vh;
     overflow-y: auto;
     border-radius: 22px 22px 0 0;
-    background: #fff;
+    background: var(--color-surface);
   }
 
   .catalog-page__filter-dialog .catalog-filters {
@@ -1000,7 +1000,7 @@
     right: 14px;
     border: 0;
     background: transparent;
-    color: #14253e;
+    color: var(--color-text);
     font-size: 30px;
     cursor: pointer;
   }
@@ -1023,3 +1023,5 @@
     font-size: 12px;
   }
 }
+
+:root[data-theme="dark"] .catalog-app .site-header { background: var(--color-header-glass); border-color: var(--color-header-border); }
