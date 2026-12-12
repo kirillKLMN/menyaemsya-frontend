@@ -1,3 +1,4 @@
+import { AiEstimateField } from '../../features/ai-estimation/AiEstimateField'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
@@ -308,14 +309,11 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
           <section className="create-lot-page__card create-lot-page__price-card" aria-labelledby="edit-price-title">
             <h2 id="edit-price-title">Стоимость и обмен</h2>
             <p className="create-lot-page__section-note">Стоимость — ориентир, предлагайте равноценный обмен или договоритесь о доплате.</p>
-            <div className="create-lot-page__field-group">
-              <label className="create-lot-page__label" htmlFor={`${inputId}-price`}>Ориентировочная стоимость, ₽</label>
-              <div className="create-lot-page__price-row">
-                <input id={`${inputId}-price`} inputMode="numeric" value={values.price} placeholder="Например, 1 000" onChange={(event) => { if (/^\d*$/.test(event.target.value)) update('price', event.target.value) }} />
-                <button type="button" className="create-lot-page__ai-button" disabled={!values.title.trim() || !values.category} onClick={() => setNotice('ИИ-оценка появится после подключения сервиса оценки к API.')}>✦ Оценить с помощью ИИ</button>
-              </div>
-            </div>
-            <div className="create-lot-page__hint create-lot-page__ai-hint">Не знаете, сколько стоит товар? ИИ оценит его и предложит ориентировочный диапазон стоимости.</div>
+            <AiEstimateField
+              input={{ title: values.title, category: values.category, type: values.type, condition: values.type === 'product' ? values.condition : '', description: values.description, characteristics: { ...values.characteristics, ...Object.fromEntries(values.extraCharacteristics.filter((item) => item.name.trim()).map((item) => [item.name, item.value])) } }}
+              price={values.price}
+              onPriceChange={(price) => update('price', price)}
+            />
             <div className="create-lot-page__field-group create-lot-page__last-field">
               <label className="create-lot-page__label" htmlFor={`${inputId}-wanted`}>Желаемый обмен</label>
               <input id={`${inputId}-wanted`} value={values.desiredExchange} onChange={(event) => update('desiredExchange', event.target.value)} aria-invalid={Boolean(errors.desiredExchange)} />
