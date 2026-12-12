@@ -1,0 +1,19 @@
+.lot-location__grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:40px; margin-top:20px; }
+.lot-location__field { position:relative; min-width:0; }
+.lot-location__label { display:block; font-size:18px; line-height:26px; color:var(--color-heading); margin-bottom:16px; }
+.lot-location__required { color:#e34c45; }
+.lot-location__trigger { width:100%; min-height:50px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 20px; border:1px solid var(--color-border-input); border-radius:10px; background:var(--color-surface); color:var(--color-heading); font:400 16px/20px var(--font-body); text-align:left; cursor:pointer; }
+.lot-location__trigger svg { flex:none; }
+.lot-location__trigger:disabled { background:var(--color-surface-photo); color:var(--color-muted); cursor:not-allowed; }
+.lot-location__trigger.is-invalid { border-color:#e34c45; color:#e34c45; }
+.lot-location__trigger[aria-expanded=true] { border-color:var(--color-primary); }
+.lot-location__dropdown { position:absolute; z-index:12; left:0; right:0; top:calc(100% + 8px); background:var(--color-surface); border:1px solid var(--color-border-input); border-radius:10px; overflow:hidden; box-shadow:0 6px 20px #0002; }
+.lot-location__dropdown input { box-sizing:border-box; width:100%; padding:12px; border:0; border-bottom:1px solid var(--color-border-input); background:var(--color-surface); color:var(--color-text); font:400 14px/20px var(--font-body); }
+.lot-location__options { max-height:220px; overflow:auto; }
+.lot-location__options button { display:flex; justify-content:space-between; width:100%; border:0; background:transparent; color:var(--color-text); padding:12px 20px; font:400 16px/20px var(--font-body); text-align:left; cursor:pointer; }
+.lot-location__options button:hover,.lot-location__options button:focus-visible { background:var(--color-surface-photo); }
+.lot-location__options button.is-selected { color:var(--color-primary); background:var(--color-surface-notice); }
+.lot-location__options p { padding:12px; color:var(--color-muted); font-size:14px; }
+@media(max-width:800px){.lot-location__grid{grid-template-columns:1fr;gap:15px;margin-top:12px}.lot-location__label{font-size:14px;line-height:18px;margin-bottom:12px}.lot-location__trigger{min-height:40px;padding:8px 20px;font-size:14px;line-height:18px}.lot-location__options button{font-size:14px}}
+.lot-location { min-height:257px; }
+@media(max-width:800px){.lot-location{min-height:357px}}

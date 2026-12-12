@@ -94,7 +94,7 @@ function CatalogPage() {
         const matchesCategory = !activeCategory || lot.category === activeCategory
         const matchesCity = city === 'Все города' || lot.city === city
         const matchesType = filters.lotType === 'all' || lot.type === filters.lotType
-        const matchesPrice = lot.estimatedPrice !== null && lot.estimatedPrice >= min && lot.estimatedPrice <= max
+        const matchesPrice = lot.estimatedPrice === null ? filters.priceFrom === '' && filters.priceTo === '' : lot.estimatedPrice >= min && lot.estimatedPrice <= max
         const matchesCondition = !filters.conditions.length || filters.conditions.includes(lot.condition)
         const matchesPhoto = !filters.withPhotos || lot.hasPhoto
         const matchesPayment = !filters.withExtraPayment || lot.acceptsExtraPayment
@@ -169,7 +169,7 @@ function CatalogPage() {
             <label className="catalog-page__city">
               <PinIcon />
               <select value={city} aria-label="Выбрать город" onChange={(event) => { setCity(event.target.value); setPage(1) }}>
-                {cities.map((item) => <option key={item} value={item}>{item}</option>)}
+                {[...new Set([...cities, ...catalogLots.filter(lot=>!lot.offerOnly).map(lot=>lot.city)])].map((item) => <option key={item} value={item}>{item}</option>)}
               </select>
               <span className="catalog-page__select-chevron" aria-hidden="true" />
             </label>
