@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { LotCard } from '../../components/LotCard'
-import { catalogLots } from '../../data/catalogLots'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { toggleFavorite } from '../../features/favorites/favoritesSlice'
 import bikePhoto from '../../assets/figma/lot-bike-raw.png'
 import bikeCoverThumbnail from '../../assets/lot-details/bike-cover-thumb.png'
 import bikeAnglePhoto from '../../assets/lot-details/bike-angle.png'
@@ -48,11 +49,13 @@ function HeartIcon({ filled = false }: { filled?: boolean }) {
 
 function LotDetailsPage() {
   const { id } = useParams()
+  const dispatch = useAppDispatch()
+  const catalogLots = useAppSelector((state) => state.lots.items)
+  const isFavorite = useAppSelector((state) => state.favorites.ids.some((lotId) => String(lotId) === id))
   const lot = catalogLots.find((item) => String(item.id) === id)
   const isBike = lot?.id === 1
   const gallery: GalleryPhoto[] = isBike ? bikeGallery : lot?.imageUrls.map((src, index) => ({ src, label: `${lot.title}, фото ${index + 1}` })) ?? []
   const [gallerySelection, setGallerySelection] = useState({ lotId: '', index: 0 })
-  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(() => new Set())
 
   if (!lot) {
     return <PreviewPage title="Лот не найден" description="Проверьте адрес или вернитесь в каталог." />
@@ -60,20 +63,10 @@ function LotDetailsPage() {
 
   const selectedPhoto = gallerySelection.lotId === id ? gallerySelection.index : 0
   const currentPhoto = gallery[Math.min(selectedPhoto, gallery.length - 1)]
-  const isFavorite = favoriteIds.has(lot.id)
   const recommendations = [4, 5, 6, 3, 1, 2]
     .map((suggestionId) => catalogLots.find((item) => item.id === suggestionId))
     .filter((item): item is NonNullable<typeof item> => item !== undefined && item.id !== lot.id)
     .slice(0, 4)
-
-  function toggleFavorite(lotId: number) {
-    setFavoriteIds((current) => {
-      const next = new Set(current)
-      if (next.has(lotId)) next.delete(lotId)
-      else next.add(lotId)
-      return next
-    })
-  }
 
   return (
     <main className="lot-details-page">
@@ -138,7 +131,7 @@ function LotDetailsPage() {
                     className={`lot-details-page__favorite${isFavorite ? ' is-active' : ''}`}
                     aria-label={isFavorite ? 'Убрать лот из избранного' : 'Добавить лот в избранное'}
                     aria-pressed={isFavorite}
-                    onClick={() => toggleFavorite(lot.id)}
+                    onClick={() => dispatch(toggleFavorite(lot.id))}
                   >
                     <HeartIcon filled={isFavorite} />
                   </button>
@@ -185,8 +178,6 @@ function LotDetailsPage() {
                 key={item.id}
                 lot={item}
                 variant="catalog"
-                isFavorite={favoriteIds.has(item.id)}
-                onFavoriteToggle={() => toggleFavorite(item.id)}
                 embeddedImageDecorations={item.embeddedImageDecorations}
               />
             ))}

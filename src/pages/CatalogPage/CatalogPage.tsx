@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { LotCard } from '../../components/LotCard'
-import { catalogLots } from '../../data/catalogLots'
+import { useAppSelector } from '../../app/hooks'
 import { CatalogFilters } from './CatalogFilters'
 import { defaultCatalogFilters } from './catalogFilterState'
 import type { CatalogFilterState } from './catalogFilterState'
@@ -67,7 +67,7 @@ function CatalogPage() {
   const [sort, setSort] = useState('newest')
   const [filters, setFilters] = useState<CatalogFilterState>(defaultCatalogFilters)
   const [page, setPage] = useState(1)
-  const [favorites, setFavorites] = useState<Set<number>>(() => new Set())
+  const catalogLots = useAppSelector((state) => state.lots.items)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
 
   useEffect(() => {
@@ -107,7 +107,7 @@ function CatalogPage() {
         if (sort === 'expensive') return (second.estimatedPrice ?? 0) - (first.estimatedPrice ?? 0)
         return 0
       })
-  }, [activeCategory, city, filters, searchQuery, sort])
+  }, [activeCategory, catalogLots, city, filters, searchQuery, sort])
 
   const pageCount = Math.ceil(filteredLots.length / PAGE_SIZE)
   const currentPage = Math.min(page, Math.max(pageCount, 1))
@@ -132,15 +132,6 @@ function CatalogPage() {
   function resetFilters() {
     setFilters(defaultCatalogFilters)
     setPage(1)
-  }
-
-  function toggleFavorite(id: number) {
-    setFavorites((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
   }
 
   const filterPanel = (
@@ -247,8 +238,6 @@ function CatalogPage() {
                     variant="catalog"
                     meta={`${lot.city} · ${lot.publishedAt}`}
                     embeddedImageDecorations={lot.embeddedImageDecorations}
-                    isFavorite={favorites.has(lot.id)}
-                    onFavoriteToggle={() => toggleFavorite(lot.id)}
                   />
                 ))}
               </div>

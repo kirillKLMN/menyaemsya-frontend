@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { useParams } from 'react-router'
-import { catalogLots } from '../../data/catalogLots'
+import { useAppSelector } from '../../app/hooks'
 import type { CatalogLot } from '../../data/catalogLots'
 import bikePhoto from '../../assets/figma/lot-bike-raw.png'
 import bikeAnglePhoto from '../../assets/lot-details/bike-angle.png'
@@ -336,7 +336,7 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
 
 function EditLotPage() {
   const { id } = useParams()
-  const lot = catalogLots.find((item) => String(item.id) === id)
+  const lot = useAppSelector((state) => state.lots.items.find((item) => String(item.id) === id))
   if (!lot) return <PreviewPage title="Лот не найден" description="Проверьте адрес или вернитесь в каталог." />
   return <EditLotForm key={lot.id} lot={lot} />
 }

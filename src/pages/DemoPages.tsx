@@ -1,10 +1,10 @@
 import { Link, useParams } from 'react-router'
-import { catalogLots } from '../data/catalogLots'
+import { useAppSelector } from '../app/hooks'
 import './DemoPages.css'
 
 function LotDetailsPage() {
   const { id } = useParams()
-  const lot = catalogLots.find((item) => String(item.id) === id)
+  const lot = useAppSelector((state) => state.lots.items.find((item) => String(item.id) === id))
 
   if (!lot) return <PreviewPage title="Лот не найден" description="Проверьте адрес или вернитесь в каталог." />
 
