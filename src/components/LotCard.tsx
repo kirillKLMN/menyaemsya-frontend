@@ -1,18 +1,20 @@
 import type { CSSProperties } from 'react'
 import type { Lot } from '../types/lot'
 import { Link } from 'react-router'
+import { useAppDispatch, useAppSelector } from '../app/hooks'
+import { toggleFavorite } from '../features/favorites/favoritesSlice'
 import './LotCard.css'
 
 type LotCardProps = {
   lot: Lot
   variant?: 'default' | 'catalog'
   meta?: string
-  isFavorite?: boolean
-  onFavoriteToggle?: () => void
   embeddedImageDecorations?: boolean
 }
 
-function LotCard({ lot, variant = 'default', meta, isFavorite, onFavoriteToggle, embeddedImageDecorations = false }: LotCardProps) {
+function LotCard({ lot, variant = 'default', meta, embeddedImageDecorations = false }: LotCardProps) {
+  const dispatch = useAppDispatch()
+  const isFavorite = useAppSelector((state) => state.favorites.ids.includes(lot.id))
   const lotType = lot.type === 'product' ? 'Товар' : 'Услуга'
 
   const formattedPrice =
@@ -53,7 +55,7 @@ function LotCard({ lot, variant = 'default', meta, isFavorite, onFavoriteToggle,
           type="button"
           aria-label={isFavorite ? `Убрать из избранного: ${lot.title}` : `Добавить в избранное: ${lot.title}`}
           aria-pressed={Boolean(isFavorite)}
-          onClick={onFavoriteToggle}
+          onClick={() => dispatch(toggleFavorite(lot.id))}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" fill={isFavorite ? 'currentColor' : 'none'}>
             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />

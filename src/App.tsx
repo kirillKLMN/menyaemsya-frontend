@@ -10,7 +10,7 @@ import { HowItWorks } from './components/HowItWorks'
 import { Benefits } from './components/Benefits'
 import { PopularCategories } from './components/PopularCategories'
 import { FreshLots } from './components/FreshLots'
-import { mockLots } from './data/mockLots'
+import { useAppSelector } from './app/hooks'
 import { PreviewPage } from './pages/DemoPages'
 import { CatalogPage } from './pages/CatalogPage/CatalogPage'
 import { AuthPage } from './pages/AuthPage/AuthPage'
@@ -36,6 +36,7 @@ function ScrollOnNavigation() {
 
 function App() {
   const location = useLocation()
+  const lots = useAppSelector((state) => state.lots.items)
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register'
   const isCreateLotPage = location.pathname === '/lots/new'
   const isEditLotPage = /^\/lots\/[^/]+\/edit$/.test(location.pathname)
@@ -52,7 +53,7 @@ function App() {
             <HowItWorks />
             <Benefits />
             <PopularCategories />
-            <FreshLots lots={mockLots} />
+            <FreshLots lots={lots.slice(0, 3)} />
             <CallToAction />
           </main>
         } />
