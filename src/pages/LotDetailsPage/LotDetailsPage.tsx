@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { LotCard } from '../../components/LotCard'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { categories, conditions } from '../../features/lot-form/lotForm'
 import { DEMO_USER_ID } from '../../features/profile/profileSlice'
 import { toggleFavorite } from '../../features/favorites/favoritesSlice'
 import bikePhoto from '../../assets/figma/lot-bike-raw.png'
@@ -54,7 +55,7 @@ function LotDetailsPage() {
   const catalogLots = useAppSelector((state) => state.lots.items)
   const isFavorite = useAppSelector((state) => state.favorites.ids.some((lotId) => String(lotId) === id))
   const lot = catalogLots.find((item) => String(item.id) === id)
-  const isBike = lot?.id === 1
+  const isBike = lot?.id === 1 && !lot.formEdited
   const gallery: GalleryPhoto[] = isBike ? bikeGallery : lot?.imageUrls.map((src, index) => ({ src, label: `${lot.title}, фото ${index + 1}` })) ?? []
   const [gallerySelection, setGallerySelection] = useState({ lotId: '', index: 0 })
 
@@ -111,7 +112,7 @@ function LotDetailsPage() {
           <aside className="lot-details-page__right-column" aria-label="Информация о лоте и продавце">
             <div className="lot-details-page__listing-card">
               <div className="lot-details-page__meta">
-                <span>{lot.city} · {lot.publishedAt}</span>
+                <span>{lot.city}{lot.location?.district ? `, ${lot.location.district}` : ''} · {lot.publishedAt}</span>
                 <Link to="/map">Посмотреть на карте</Link>
               </div>
               <h1>{lot.title}</h1>
@@ -153,14 +154,14 @@ function LotDetailsPage() {
         <div className="lot-details-page__description-grid">
           <section className="lot-details-page__description-card" aria-labelledby="lot-description-heading">
             <h2 id="lot-description-heading">Описание</h2>
-            {(isBike ? bikeDescription : [lot.description, `Хочу обменять на ${lot.desiredExchange}.`]).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            {(isBike ? bikeDescription : lot.description.split('\n').filter(Boolean)).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
           <section className="lot-details-page__characteristics" aria-labelledby="lot-characteristics-heading">
             <h2 id="lot-characteristics-heading">Характеристики</h2>
             <dl>
               {(isBike ? bikeCharacteristics : [
-                ['Категория', lot.category],
-                ['Состояние', lot.condition === 'new' ? 'Новое' : lot.condition === 'like-new' ? 'Как новое' : 'Б/у'],
+                ['Категория', categories.find(category => category.id === lot.category)?.label ?? lot.category],
+                ...(lot.type === 'product' ? [['Состояние', conditions.find(condition=>condition.id===lot.formCondition)?.label ?? (lot.condition === 'new' ? 'Новое' : lot.condition === 'like-new' ? 'Как новое' : 'Б/у')], ...Object.entries(lot.characteristics ?? {})] : []),
               ]).map(([term, value]) => (
                 <div key={term}>
                   <dt>{term}</dt>

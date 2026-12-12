@@ -1,109 +1,52 @@
 import { AiEstimateField } from '../../features/ai-estimation/AiEstimateField'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { store } from '../../app/store'
+import { DEMO_USER_ID } from '../../features/profile/profileSlice'
+import { addLot } from '../../features/lots/lotsSlice'
+import { persistLots } from '../../features/lots/lotStorage'
+import { LocationFields } from '../../features/lot-form/LocationFields'
+import { emptyLocation, locationForCity } from '../../features/lot-form/location'
+import { categories, conditions, categoryFields as characteristicsByCategory, validateLot, toCatalogLot, readDraft, persistablePhoto, DRAFT_STORAGE_KEY } from '../../features/lot-form/lotForm'
+import type { CategoryId, FormValues as Draft, FormErrors as Errors } from '../../features/lot-form/lotForm'
+import airFryerPhoto from '../../assets/profile/air-fryer.webp'
 import './CreateLotPage.css'
 
-type LotType = 'product' | 'service'
-type CategoryId = 'services' | 'home' | 'electronics' | 'tools' | 'children' | 'sport'
-type Condition = 'new' | 'excellent' | 'good' | 'fair'
-
-type Draft = {
-  type: LotType
-  category: CategoryId | ''
-  title: string
-  description: string
-  condition: Condition | ''
-  price: string
-  desiredExchange: string
-  characteristics: Record<string, string>
-}
-
-type Photo = { id: string; file: File; url: string }
-type ErrorField = 'category' | 'title' | 'description' | 'condition' | 'desiredExchange'
-type Errors = Partial<Record<ErrorField, string>>
-
-const DRAFT_STORAGE_KEY = 'menyaemsya-create-lot-draft-v1'
+type Photo = { id: string; file?: File; url: string }
 const MAX_PHOTOS = 4
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
-
-const initialDraft: Draft = {
-  type: 'product',
-  category: '',
-  title: '',
-  description: '',
-  condition: '',
-  price: '',
-  desiredExchange: '',
-  characteristics: {},
+const initialDraft: Draft = { type: 'product', category: '', title: '', description: '', condition: '', price: '', desiredExchange: '', characteristics: {}, location: emptyLocation }
+const exampleDraft: Draft = { ...initialDraft, category:'home', title:'Аэрогриль', description:'Аэрогриль в хорошем состоянии.', condition:'good', price:'10000', desiredExchange:'духовой шкаф', location:locationForCity('Москва') }
+function loadDraft(resume: boolean): Draft {
+  if (!resume) return initialDraft
+  const data = readDraft()
+  if (data === undefined) return exampleDraft
+  if (data === null) return initialDraft
+  return { ...initialDraft, type: data.type === 'service' ? 'service' : 'product', category: categories.some(item=>item.id===data.category) ? data.category! : '', title: typeof data.title==='string' ? data.title : '', description: typeof data.description==='string' ? data.description.slice(0,1000):'', condition:conditions.some(item=>item.id===data.condition)?data.condition!:'', price:typeof data.price==='string'?data.price:'', desiredExchange:typeof data.desiredExchange==='string'?data.desiredExchange:'', characteristics:data.characteristics && typeof data.characteristics==='object'?data.characteristics:{}, location:data.location && typeof data.location.region==='string' && typeof data.location.city==='string' && typeof data.location.district==='string'?data.location:emptyLocation }
 }
-
-const categories: { id: CategoryId; label: string }[] = [
-  { id: 'services', label: 'Услуги' },
-  { id: 'home', label: 'Дом и сад' },
-  { id: 'electronics', label: 'Электроника' },
-  { id: 'tools', label: 'Инструменты' },
-  { id: 'children', label: 'Детские вещи' },
-  { id: 'sport', label: 'Спорт и отдых' },
-]
-
-const conditions: { id: Condition; label: string }[] = [
-  { id: 'new', label: 'Новое' },
-  { id: 'excellent', label: 'Отличное' },
-  { id: 'good', label: 'Хорошее' },
-  { id: 'fair', label: 'Удовлетворительное' },
-]
-
-const characteristicsByCategory: Record<CategoryId, string[]> = {
-  services: ['Формат услуги', 'Продолжительность'],
-  home: ['Тип предмета', 'Материал'],
-  electronics: ['Бренд', 'Модель'],
-  tools: ['Производитель', 'Тип инструмента'],
-  children: ['Возраст', 'Размер'],
-  sport: ['Вид спорта', 'Размер / модель'],
-}
-
-function loadDraft(fallback: Draft = initialDraft): Draft {
-  try {
-    const saved = localStorage.getItem(DRAFT_STORAGE_KEY)
-    if (!saved) return fallback
-    const parsed: unknown = JSON.parse(saved)
-    if (!parsed || typeof parsed !== 'object') return initialDraft
-    const data = parsed as Partial<Draft>
-    return {
-      ...initialDraft,
-      type: data.type === 'service' ? 'service' : 'product',
-      category: categories.some((item) => item.id === data.category) ? data.category! : '',
-      title: typeof data.title === 'string' ? data.title : '',
-      description: typeof data.description === 'string' ? data.description.slice(0, 1000) : '',
-      condition: conditions.some((item) => item.id === data.condition) ? data.condition! : '',
-      price: typeof data.price === 'string' ? data.price : '',
-      desiredExchange: typeof data.desiredExchange === 'string' ? data.desiredExchange : '',
-      characteristics: data.characteristics && typeof data.characteristics === 'object' ? data.characteristics : {},
-    }
-  } catch {
-    return initialDraft
-  }
-}
-
-function validate(draft: Draft): Errors {
-  const errors: Errors = {}
-  if (!draft.category) errors.category = 'Выберите категорию'
-  if (draft.title.trim().length < 3) errors.title = 'Введите название не короче 3 символов'
-  if (draft.description.trim().length < 10) errors.description = 'Добавьте описание не короче 10 символов'
-  if (draft.type === 'product' && !draft.condition) errors.condition = 'Укажите состояние товара'
-  if (draft.desiredExchange.trim().length < 3) errors.desiredExchange = 'Напишите, что хотите получить взамен'
-  return errors
+function loadDraftPhotos(resume: boolean): Photo[] {
+  if (!resume) return []
+  const data = readDraft()
+  const urls = data === undefined ? [airFryerPhoto] : data?.imageUrls ?? []
+  return Array.isArray(urls) ? urls.filter(url=>typeof url==='string').slice(0,MAX_PHOTOS).map((url,i)=>({id:`draft-${i}`,url})) : []
 }
 
 function CreateLotPage() {
   const [searchParams] = useSearchParams()
-  const isDemoDraft = searchParams.get('draft') === 'air-fryer'
+  const isDemoDraft = searchParams.has('draft')
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const profileName = useAppSelector(state => state.profile.name)
+  const busyRef = useRef(false)
+  const savedHere = useRef(false)
+  const [busy, setBusy] = useState(false)
   const formId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const allocatedUrls = useRef<Set<string>>(new Set())
-  const [draft, setDraft] = useState<Draft>(() => loadDraft(isDemoDraft ? { ...initialDraft, category: 'home', title: 'Аэрогриль', description: 'Аэрогриль в хорошем состоянии.', condition: 'good', price: '10000', desiredExchange: 'духовой шкаф' } : initialDraft))
-  const [photos, setPhotos] = useState<Photo[]>([])
+  const [draft, setDraft] = useState<Draft>(() => loadDraft(isDemoDraft))
+  const [photos, setPhotos] = useState<Photo[]>(() => loadDraftPhotos(isDemoDraft))
   const [errors, setErrors] = useState<Errors>({})
   const [photoError, setPhotoError] = useState('')
   const [notice, setNotice] = useState('')
@@ -116,7 +59,7 @@ function CreateLotPage() {
 
   function update<K extends keyof Draft>(field: K, value: Draft[K]) {
     setDraft((current) => ({ ...current, [field]: value }))
-    setErrors((current) => ({ ...current, [field]: undefined }))
+    setErrors((current) => ({ ...current, [field]: undefined, ...(field === 'location' ? { region: undefined, city: undefined } : {}) }))
     setNotice('')
   }
 
@@ -127,7 +70,7 @@ function CreateLotPage() {
   }
 
   function addPhotos(files: FileList | File[]) {
-    const existing = photos.map((photo) => `${photo.file.name}-${photo.file.size}-${photo.file.lastModified}`)
+    const existing = photos.flatMap((photo) => photo.file ? [`${photo.file.name}-${photo.file.size}-${photo.file.lastModified}`] : [])
     const next: Photo[] = []
     let invalid = 0
     let tooLarge = 0
@@ -137,7 +80,7 @@ function CreateLotPage() {
       if (!['image/jpeg', 'image/png'].includes(file.type)) { invalid++; continue }
       if (file.size > MAX_PHOTO_BYTES) { tooLarge++; continue }
       const key = `${file.name}-${file.size}-${file.lastModified}`
-      if (existing.includes(key) || next.some((photo) => `${photo.file.name}-${photo.file.size}-${photo.file.lastModified}` === key)) continue
+      if (existing.includes(key) || next.some((photo) => photo.file && `${photo.file.name}-${photo.file.size}-${photo.file.lastModified}` === key)) continue
       if (photos.length + next.length >= MAX_PHOTOS) { tooMany++; continue }
       const url = URL.createObjectURL(file)
       allocatedUrls.current.add(url)
@@ -166,7 +109,7 @@ function CreateLotPage() {
 
   function removePhoto(id: string) {
     const photo = photos.find((item) => item.id === id)
-    if (photo) {
+    if (photo?.file) {
       URL.revokeObjectURL(photo.url)
       allocatedUrls.current.delete(photo.url)
     }
@@ -174,26 +117,36 @@ function CreateLotPage() {
     setPhotoError('')
   }
 
-  function saveDraft() {
+  async function saveDraft() {
+    if (busyRef.current) return
+    busyRef.current = true; setBusy(true)
     try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft))
-      setNotice('Черновик сохранён в этом браузере. Фотографии нужно будет выбрать заново после перезагрузки.')
-    } catch {
-      setNotice('Не удалось сохранить черновик. Проверьте, разрешено ли хранение данных в браузере.')
-    }
+      const imageUrls = await Promise.all(photos.map(persistablePhoto))
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ ...draft, imageUrls }))
+      savedHere.current = true
+      setNotice('Черновик сохранён в этом браузере, включая фотографии.')
+    } catch { setNotice('Не удалось сохранить черновик. Проверьте объём свободного хранилища и фотографии.') }
+    finally { busyRef.current = false; setBusy(false) }
   }
 
-  function handlePublish(event: FormEvent<HTMLFormElement>) {
+  async function handlePublish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const nextErrors = validate(draft)
+    if (busyRef.current) return
+    const nextErrors = validateLot(draft)
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) {
-      setNotice('Проверьте обязательные поля формы.')
-      return
-    }
-
-    // Publication requires the backend endpoint. Do not simulate a live listing.
-    setNotice('Форма заполнена. Публикация объявления станет доступна после подключения API. Пока можно сохранить черновик.')
+    if (Object.keys(nextErrors).length > 0) { setNotice('Проверьте обязательные поля формы и стоимость.'); return }
+    busyRef.current = true; setBusy(true)
+    try {
+      const imageUrls = await Promise.all(photos.map(persistablePhoto))
+      const items = store.getState().lots.items
+      const id = Math.max(Date.now(), ...items.map(lot=>lot.id)) + 1
+      const lot = toCatalogLot(draft, imageUrls, { id, ownerId: DEMO_USER_ID, ownerName: profileName })
+      persistLots([lot, ...items])
+      dispatch(addLot(lot))
+      if (isDemoDraft || savedHere.current) { try { localStorage.setItem(DRAFT_STORAGE_KEY, 'null') } catch { /* published lot is already saved */ } }
+      navigate('/profile')
+    } catch { setNotice('Не удалось опубликовать лот локально. Проверьте фотографии и свободное место в браузере.') }
+    finally { busyRef.current = false; setBusy(false) }
   }
 
   const categoryFields = draft.category ? characteristicsByCategory[draft.category] : []
@@ -202,12 +155,12 @@ function CreateLotPage() {
     <main className="create-lot-page">
       <div className="create-lot-page__container">
         <nav className="create-lot-page__breadcrumbs" aria-label="Хлебные крошки">
-          <Link to="/profile">Личный кабинет</Link> <span aria-hidden="true">/</span> <span aria-current="page">Создать лот</span>
+          <Link to="/profile"><span className="lot-form__desktop-crumb">Личный кабинет</span><span className="lot-form__mobile-crumb">← Назад</span></Link> <span aria-hidden="true">/</span> <span aria-current="page">Создать лот</span>
         </nav>
 
         <h1 className="create-lot-page__title">Создать лот</h1>
 
-        <form onSubmit={handlePublish} noValidate>
+        <form onSubmit={handlePublish} noValidate aria-busy={busy}>
           <section className="create-lot-page__card create-lot-page__main-card" aria-labelledby="create-main-heading">
             <h2 id="create-main-heading">Основное</h2>
 
@@ -272,7 +225,7 @@ function CreateLotPage() {
             </div>
             {photoError && <p className="create-lot-page__error" role="alert">{photoError}</p>}
             <div className="create-lot-page__photo-slots" aria-label="Загруженные фотографии">
-              {Array.from({ length: 5 }, (_, index) => {
+              {Array.from({ length: MAX_PHOTOS }, (_, index) => {
                 const photo = photos[index]
                 return (
                   <div className="create-lot-page__photo-slot" key={photo?.id ?? `empty-${index}`}>
@@ -306,6 +259,8 @@ function CreateLotPage() {
             )}
           </section>}
 
+          <LocationFields value={draft.location} onChange={value => update('location', value)} errors={errors} />
+
           <section className="create-lot-page__card create-lot-page__price-card" aria-labelledby="create-price-heading">
             <h2 id="create-price-heading">Стоимость и обмен</h2>
             <p className="create-lot-page__section-note">Стоимость — ориентир, предлагайте равноценный обмен или договоритесь о доплате.</p>
@@ -314,6 +269,7 @@ function CreateLotPage() {
               price={draft.price}
               onPriceChange={(price) => update('price', price)}
             />
+            {errors.price && <p className="create-lot-page__error" role="alert">{errors.price}</p>}
             <div className="create-lot-page__field-group create-lot-page__last-field">
               <label className="create-lot-page__label" htmlFor={`${formId}-wanted`}>Желаемый обмен</label>
               <input id={`${formId}-wanted`} value={draft.desiredExchange} placeholder="Что хотите получить взамен" onChange={(event) => update('desiredExchange', event.target.value)} aria-invalid={Boolean(errors.desiredExchange)} />
@@ -323,10 +279,10 @@ function CreateLotPage() {
 
           {notice && <p className="create-lot-page__notice" role="status">{notice}</p>}
           <div className="create-lot-page__actions">
-            <Link to="/catalog" className="create-lot-page__cancel">Отмена</Link>
+            <Link to="/profile" className="create-lot-page__cancel">Отмена</Link>
             <div className="create-lot-page__action-buttons">
-              <button type="button" className="create-lot-page__save" onClick={saveDraft}>Сохранить</button>
-              <button type="submit" className="create-lot-page__publish">Опубликовать</button>
+              <button type="button" className="create-lot-page__save" disabled={busy} onClick={saveDraft}>Сохранить</button>
+              <button type="submit" className="create-lot-page__publish" disabled={busy}>{busy ? 'Сохранение…' : 'Опубликовать'}</button>
             </div>
           </div>
         </form>

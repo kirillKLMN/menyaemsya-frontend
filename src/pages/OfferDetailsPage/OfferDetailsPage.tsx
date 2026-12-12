@@ -13,7 +13,7 @@ function priceLabel(price: number | null) {
 }
 
 function ExchangeLotCard({ lot, receive }: { lot: CatalogLot; receive: boolean }) {
-  const photo = lot.id === 1 ? bikePhoto : lot.imageUrls[0]
+  const photo = lot.id === 1 && !lot.formEdited ? bikePhoto : lot.imageUrls[0]
   return <article className="exchange-detail-card">
     <h2>{receive ? 'Вы получаете' : 'Вы отдаёте'}</h2>
     <div className="exchange-detail-card__photo">

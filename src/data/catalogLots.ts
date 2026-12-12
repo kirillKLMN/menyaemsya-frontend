@@ -17,6 +17,10 @@ export type CatalogLot = Lot & {
   embeddedImageDecorations?: boolean
   offerOnly?: boolean
   ownerName?: string
+  location?: { region: string; city: string; district: string }
+  characteristics?: Record<string, string>
+  formCondition?: 'new' | 'excellent' | 'good' | 'fair' | ''
+  formEdited?: boolean
 }
 
 const featuredLots: CatalogLot[] = [

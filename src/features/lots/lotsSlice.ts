@@ -1,10 +1,10 @@
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
-import { allDemoLots } from '../../data/catalogLots'
+import { loadLots } from './lotStorage'
 import type { CatalogLot } from '../../data/catalogLots'
 
 type LotsState = { items: CatalogLot[] }
-const initialState: LotsState = { items: allDemoLots }
+const initialState = (): LotsState => ({ items: loadLots() })
 
 const lotsSlice = createSlice({
   name: 'lots',

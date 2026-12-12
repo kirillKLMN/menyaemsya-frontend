@@ -573,3 +573,48 @@
 
 .create-lot-page__breadcrumbs a { color: inherit; text-decoration: none; }
 .create-lot-page__breadcrumbs a:hover { color: var(--color-primary); }
+
+/* Figma: four 170px photo slots on desktop, four compact slots on mobile. */
+.create-lot-page__photo-slots { grid-template-columns:repeat(4,minmax(0,170px)); justify-content:space-between; }
+.create-lot-page__main-card { min-height:0; }
+.create-lot-page__action-buttons button:disabled,.edit-lot-page__actions button:disabled { opacity:.6; cursor:wait; }
+@media (max-width:800px) {
+  .create-lot-page__container { width:calc(100% - 40px); }
+  .create-lot-page__card { padding:20px; border-radius:20px; }
+  .create-lot-page__photo-slots { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .create-lot-page__chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .create-lot-page__chips button { flex-shrink:0; }
+  .create-lot-page__field-group > input { height:40px; }
+  .create-lot-page__dropzone p { font-size:0; }
+  .create-lot-page__dropzone p::after { content:'Выберите фотографии для лота'; font-size:14px; }
+}
+.lot-form__mobile-crumb { display:none; }
+@media (max-width:800px) {
+  .lot-form__desktop-crumb,.create-lot-page__breadcrumbs > span { display:none; }
+  .lot-form__mobile-crumb { display:inline; }
+  .create-lot-page__actions:not(.edit-lot-page__actions) { flex-direction:row; }
+  .create-lot-page__actions:not(.edit-lot-page__actions) .create-lot-page__cancel { display:none; }
+  .create-lot-page__action-buttons { display:flex; justify-content:space-between; width:100%; }
+  .create-lot-page__action-buttons button { min-height:46px; }
+}
+
+/* Figma 397:34: distinguish the selected segment from the dark track. */
+:root[data-theme="dark"] .create-lot-page__type-control {
+  background: var(--color-surface-placeholder);
+}
+
+/* Figma 368:750: mobile action sizes, with shrink for narrow screens. */
+@media (max-width: 800px) {
+  .create-lot-page__action-buttons button {
+    min-height: 54px;
+    min-width: 0;
+  }
+
+  .create-lot-page__action-buttons .create-lot-page__save {
+    width: 136px;
+  }
+
+  .create-lot-page__action-buttons .create-lot-page__publish {
+    width: 164px;
+  }
+}

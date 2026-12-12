@@ -8,6 +8,7 @@ import airFryerPhoto from '../../assets/profile/air-fryer.webp'
 import './ProfilePage.css'
 import { ProfileOffers } from './ProfileOffers'
 import { ProfileMatches } from './ProfileMatches'
+import { readDraft } from '../../features/lot-form/lotForm'
 import { matchGroups } from '../../features/lots/demoMatches'
 
 const tabs = [
@@ -60,7 +61,7 @@ function ProfileCard() {
 
 type LotRowProps = { lot: Pick<CatalogLot, 'id' | 'title' | 'desiredExchange' | 'estimatedPrice' | 'imageUrls'>; draft?: boolean }
 function LotRow({ lot, draft = false }: LotRowProps) {
-  const editPath = draft ? '/lots/new?draft=air-fryer' : `/lots/${lot.id}/edit`
+  const editPath = draft ? '/lots/new?draft=1' : `/lots/${lot.id}/edit`
   return <li className={`profile-lot${draft ? ' profile-lot--draft' : ''}`}>
     <div className="profile-lot__info">
       {lot.imageUrls[0] ? <img className={`profile-lot__photo${lot.id !== 1 ? ' profile-lot__photo--wide' : ''}`} src={lot.imageUrls[0]} alt="" /> : <div className="profile-lot__photo profile-lot__photo--empty">Нет фото</div>}
@@ -77,23 +78,13 @@ function LotRow({ lot, draft = false }: LotRowProps) {
   </li>
 }
 
-function getDraftPreview(): LotRowProps['lot'] {
+function getDraftPreview(): LotRowProps['lot'] | null {
   const example = { id: -1, title: 'Аэрогриль', desiredExchange: 'духовой шкаф', estimatedPrice: 10000, imageUrls: [airFryerPhoto] }
-  try {
-    const stored = localStorage.getItem('menyaemsya-create-lot-draft-v1')
-    if (!stored) return example
-    const data: unknown = JSON.parse(stored)
-    if (!data || typeof data !== 'object') return example
-    const draft = data as { title?: unknown; desiredExchange?: unknown; price?: unknown }
-    const price = typeof draft.price === 'string' && draft.price.trim() ? Number(draft.price) : NaN
-    return {
-      id: -1,
-      title: typeof draft.title === 'string' && draft.title.trim() ? draft.title : 'Без названия',
-      desiredExchange: typeof draft.desiredExchange === 'string' && draft.desiredExchange.trim() ? draft.desiredExchange : 'Не указан',
-      estimatedPrice: Number.isFinite(price) && price >= 0 ? price : null,
-      imageUrls: draft.title === example.title ? example.imageUrls : [],
-    }
-  } catch { return example }
+  const draft = readDraft()
+  if (draft === undefined) return example
+  if (draft === null) return null
+  const price = typeof draft.price === 'string' && draft.price.trim() ? Number(draft.price) : NaN
+  return { id:-1, title:typeof draft.title==='string' && draft.title.trim()?draft.title:'Без названия', desiredExchange:typeof draft.desiredExchange==='string' && draft.desiredExchange.trim()?draft.desiredExchange:'Не указан', estimatedPrice:Number.isFinite(price)&&price>=0?price:null, imageUrls:Array.isArray(draft.imageUrls)?draft.imageUrls.filter(url=>typeof url==='string'):[] }
 }
 
 function ProfilePage() {
@@ -135,7 +126,7 @@ function ProfilePage() {
           <section className="profile-lots" aria-labelledby="my-lots-heading">
             <div className="profile-lots__header"><div><h2 id="my-lots-heading">Мои лоты</h2><p>{count} {countLabel === 'one' ? 'лот' : countLabel === 'few' ? 'лота' : 'лотов'}</p></div><Link className="profile-button" to="/lots/new">+ Создать лот</Link></div>
             <div className="profile-lots__divider" />
-            <ul className="profile-lots__list">{ownLots.map((lot) => <LotRow key={lot.id} lot={lot} />)}<LotRow lot={draft} draft /></ul>
+            <ul className="profile-lots__list">{ownLots.map((lot) => <LotRow key={lot.id} lot={lot} />)}{draft && <LotRow lot={draft} draft />}</ul>
           </section>
           <section className="profile-match-banner"><h2>Найдите подходящие лоты для обмена</h2><Link className="profile-button" to="/profile?tab=matches">Смотреть подборку</Link></section>
         </> : tab === 'offers' ? <ProfileOffers /> : <ProfileMatches />}

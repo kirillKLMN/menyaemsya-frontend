@@ -204,3 +204,19 @@
     text-align: center;
   }
 }
+.edit-lot-page .create-lot-page__main-card { min-height:0; }
+@media(max-width:800px){.edit-lot-page__photos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:800px){.edit-lot-page__actions{flex-direction:row;align-items:center;gap:12px}.edit-lot-page__save{width:auto;min-height:46px;font-size:14px;padding:10px 18px}.edit-lot-page__delete{flex-shrink:0;font-size:14px}}
+
+/* Figma 368:917: the filled mobile form has a taller description. */
+@media (max-width: 800px) {
+  .edit-lot-page .create-lot-page__field-group > textarea {
+    min-height: 212px;
+  }
+
+  .edit-lot-page__save {
+    width: 226px;
+    min-width: 0;
+    min-height: 54px;
+  }
+}

@@ -1,8 +1,16 @@
 import { AiEstimateField } from '../../features/ai-estimation/AiEstimateField'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
-import { useAppSelector } from '../../app/hooks'
+import { Link, useNavigate, useParams } from 'react-router'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { store } from '../../app/store'
+import { DEMO_USER_ID } from '../../features/profile/profileSlice'
+import { updateLot, removeLot } from '../../features/lots/lotsSlice'
+import { persistLots } from '../../features/lots/lotStorage'
+import { LocationFields } from '../../features/lot-form/LocationFields'
+import { locationForCity } from '../../features/lot-form/location'
+import { categories, conditions, categoryFields, validateLot, toCatalogLot, persistablePhoto } from '../../features/lot-form/lotForm'
+import type { CategoryId as Category, FormValues, FormErrors } from '../../features/lot-form/lotForm'
 import type { CatalogLot } from '../../data/catalogLots'
 import bikePhoto from '../../assets/figma/lot-bike-raw.png'
 import bikeAnglePhoto from '../../assets/lot-details/bike-angle.png'
@@ -12,56 +20,16 @@ import { PreviewPage } from '../DemoPages'
 import '../CreateLotPage/CreateLotPage.css'
 import './EditLotPage.css'
 
-type Category = 'services' | 'home' | 'electronics' | 'tools' | 'children' | 'sport'
-type Condition = 'new' | 'excellent' | 'good' | 'fair'
-type LotType = 'product' | 'service'
 type ExtraCharacteristic = { id: string; name: string; value: string }
-
-type EditValues = {
-  type: LotType
-  category: Category
-  title: string
-  description: string
-  condition: Condition
-  price: string
-  desiredExchange: string
-  characteristics: Record<string, string>
-  extraCharacteristics: ExtraCharacteristic[]
-}
-
+type EditValues = FormValues & { extraCharacteristics: ExtraCharacteristic[] }
 type Photo = { id: string; url: string; file?: File }
-type SavedEdit = { values: EditValues; removedPhotoIds: string[] }
-type FormErrors = Partial<Record<'category' | 'title' | 'description' | 'condition' | 'desiredExchange', string>>
-
 const MAX_PHOTOS = 4
 const MAX_PHOTO_SIZE = 10 * 1024 * 1024
-const categories: { id: Category; label: string }[] = [
-  { id: 'services', label: 'Услуги' },
-  { id: 'home', label: 'Дом и сад' },
-  { id: 'electronics', label: 'Электроника' },
-  { id: 'tools', label: 'Инструменты' },
-  { id: 'children', label: 'Детские вещи' },
-  { id: 'sport', label: 'Спорт и отдых' },
-]
-const conditions: { id: Condition; label: string }[] = [
-  { id: 'new', label: 'Новое' },
-  { id: 'excellent', label: 'Отличное' },
-  { id: 'good', label: 'Хорошее' },
-  { id: 'fair', label: 'Удовлетворительное' },
-]
-const categoryFields: Record<Category, string[]> = {
-  services: ['Формат услуги', 'Продолжительность'],
-  home: ['Тип', 'Материал'],
-  electronics: ['Тип', 'Бренд', 'Модель'],
-  tools: ['Тип', 'Бренд'],
-  children: ['Возраст', 'Размер'],
-  sport: ['Тип', 'Бренд', 'Размер', 'Материал'],
-}
 
 const bikeDescription = 'Продаю горный велосипед с алюминиевой рамой размера M, колёса 27,5″. Ездил два сезона, в основном по городу и лесным дорогам. Рама без трещин и серьёзных вмятин, есть пара мелких царапин от эксплуатации. Переключатели работают чётко, цепь и кассета недавно обслужены, покрышки в хорошем состоянии.\nХочу обменять на электросамокат, рассмотрю модели с запасом хода от 25 км. Передача возможна в Москве: самовывоз или встреча в удобном для обоих месте. Перед обменом готов показать велосипед и дать проехаться.'
 
 function getOriginalPhotos(lot: CatalogLot): Photo[] {
-  if (lot.id === 1) {
+  if (lot.id === 1 && !lot.formEdited) {
     return [bikePhoto, bikeAnglePhoto, bikeHandlebarPhoto, bikeBoxPhoto].map((url, index) => ({
       id: `original-${index}`, url,
     }))
@@ -71,48 +39,32 @@ function getOriginalPhotos(lot: CatalogLot): Photo[] {
 
 function getDefaultValues(lot: CatalogLot): EditValues {
   const category: Category = categories.some((item) => item.id === lot.category) ? lot.category as Category : 'home'
+  const originalBike = lot.id === 1 && !lot.formEdited
+  const characteristics = lot.characteristics ?? (originalBike ? { 'Тип':'Горный, хардтейл', 'Бренд':'Merida', 'Размер':'М, 27,5”', 'Материал':'Алюминий' } : {})
   return {
     type: lot.type,
     category,
     title: lot.title,
-    description: lot.id === 1 ? bikeDescription : lot.description,
-    condition: lot.condition === 'new' ? 'new' : lot.condition === 'like-new' ? 'excellent' : 'good',
-    // В макете велосипеда цена оставлена пустой, несмотря на оценку в карточке объявления.
-    price: lot.id === 1 ? '' : lot.estimatedPrice?.toString() ?? '',
-    desiredExchange: lot.id === 1 ? 'Электросамокат' : lot.desiredExchange,
-    characteristics: lot.id === 1 ? {
-      'Тип': 'Горный, хардтейл',
-      'Бренд': 'Merida',
-      'Размер': 'М, 27,5”',
-      'Материал': 'Алюминий',
-    } : {},
-    extraCharacteristics: [],
-  }
-}
-
-function loadSavedEdit(lotId: number): SavedEdit | null {
-  try {
-    const raw = localStorage.getItem(`menyaemsya-edit-lot-${lotId}`)
-    if (!raw) return null
-    const parsed: unknown = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return null
-    const edit = parsed as Partial<SavedEdit>
-    if (!edit.values || typeof edit.values.title !== 'string' || !Array.isArray(edit.removedPhotoIds)) return null
-    return edit as SavedEdit
-  } catch {
-    return null
+    description: originalBike ? bikeDescription : lot.description,
+    condition: lot.formCondition ?? (lot.condition === 'new' ? 'new' : lot.condition === 'like-new' ? 'excellent' : 'good'),
+    price: lot.estimatedPrice?.toString() ?? '',
+    desiredExchange: originalBike ? 'Электросамокат' : lot.desiredExchange,
+    characteristics,
+    location: lot.location ?? locationForCity(lot.city),
+    extraCharacteristics: Object.entries(characteristics).filter(([name])=>!categoryFields[category].includes(name)).map(([name,value],i)=>({id:`existing-${i}`,name,value})),
   }
 }
 
 function EditLotForm({ lot }: { lot: CatalogLot }) {
   const inputId = useId()
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const busyRef = useRef(false)
+  const [busy, setBusy] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const previewUrls = useRef<Set<string>>(new Set())
-  const [values, setValues] = useState<EditValues>(() => loadSavedEdit(lot.id)?.values ?? getDefaultValues(lot))
-  const [photos, setPhotos] = useState<Photo[]>(() => {
-    const removed = loadSavedEdit(lot.id)?.removedPhotoIds ?? []
-    return getOriginalPhotos(lot).filter((photo) => !removed.includes(photo.id))
-  })
+  const [values, setValues] = useState<EditValues>(() => getDefaultValues(lot))
+  const [photos, setPhotos] = useState<Photo[]>(() => getOriginalPhotos(lot))
   const [errors, setErrors] = useState<FormErrors>({})
   const [notice, setNotice] = useState('')
   const [photoError, setPhotoError] = useState('')
@@ -124,12 +76,12 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
 
   function update<K extends keyof EditValues>(field: K, value: EditValues[K]) {
     setValues((current) => ({ ...current, [field]: value }))
-    setErrors((current) => ({ ...current, [field]: undefined }))
+    setErrors((current) => ({ ...current, [field]: undefined, ...(field === 'location' ? { region: undefined, city: undefined } : {}) }))
     setNotice('')
   }
 
   function updateCategory(category: Category) {
-    setValues((current) => ({ ...current, category, characteristics: {} }))
+    setValues((current) => ({ ...current, category, characteristics: {}, extraCharacteristics: [] }))
     setErrors((current) => ({ ...current, category: undefined }))
     setNotice('')
   }
@@ -186,41 +138,42 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
     update('extraCharacteristics', values.extraCharacteristics.filter((item) => item.id !== id))
   }
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const nextErrors: FormErrors = {}
-    if (!values.category) nextErrors.category = 'Выберите категорию'
-    if (values.title.trim().length < 3) nextErrors.title = 'Введите название не короче 3 символов'
-    if (values.description.trim().length < 10) nextErrors.description = 'Добавьте описание не короче 10 символов'
-    if (values.type === 'product' && !values.condition) nextErrors.condition = 'Укажите состояние'
-    if (values.desiredExchange.trim().length < 3) nextErrors.desiredExchange = 'Укажите желаемый обмен'
+    if (busyRef.current) return
+    const nextErrors = validateLot(values)
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) { setNotice('Проверьте обязательные поля.'); return }
-
+    if (Object.keys(nextErrors).length > 0) { setNotice('Проверьте обязательные поля и стоимость.'); return }
+    busyRef.current = true; setBusy(true)
     try {
-      const keptIds = new Set(photos.map((photo) => photo.id))
-      const saved: SavedEdit = {
-        values,
-        removedPhotoIds: getOriginalPhotos(lot).filter((photo) => !keptIds.has(photo.id)).map((photo) => photo.id),
-      }
-      localStorage.setItem(`menyaemsya-edit-lot-${lot.id}`, JSON.stringify(saved))
-      setNotice(photos.some((photo) => photo.file)
-        ? 'Изменения сохранены в этом браузере (демо). Новые фотографии нужно загрузить заново после перезагрузки.'
-        : 'Изменения сохранены в этом браузере (демо). Сохранение на сервере появится после подключения API.')
-    } catch {
-      setNotice('Не удалось сохранить изменения в браузере.')
-    }
+      const imageUrls = await Promise.all(photos.map(persistablePhoto))
+      const items = store.getState().lots.items
+      if (!items.some(item=>item.id===lot.id)) throw new Error('Лот удалён')
+      const characteristics = { ...Object.fromEntries(Object.entries(values.characteristics).filter(([name])=>categoryFields[values.category || 'home'].includes(name))), ...Object.fromEntries(values.extraCharacteristics.filter(item=>item.name.trim()).map(item=>[item.name.trim(),item.value])) }
+      const updated = toCatalogLot({ ...values, characteristics }, imageUrls, { id:lot.id, ownerId:lot.ownerId, ownerName:lot.ownerName }, lot)
+      persistLots(items.map(item=>item.id===lot.id?updated:item))
+      dispatch(updateLot(updated)); navigate('/profile')
+    } catch { setNotice('Не удалось сохранить изменения. Проверьте фотографии и свободное место в браузере.') }
+    finally { busyRef.current=false; setBusy(false) }
+  }
+
+  function handleDelete() {
+    if (busyRef.current || !window.confirm(`Удалить лот «${lot.title}»?`)) return
+    try {
+      persistLots(store.getState().lots.items.filter(item=>item.id!==lot.id))
+      dispatch(removeLot(lot.id)); navigate('/profile')
+    } catch { setNotice('Не удалось удалить лот из локального хранилища.') }
   }
 
   return (
     <main className="create-lot-page edit-lot-page">
       <div className="create-lot-page__container">
         <nav className="create-lot-page__breadcrumbs" aria-label="Хлебные крошки">
-          <Link to="/profile">Личный кабинет</Link> <span aria-hidden="true">/</span> <span aria-current="page">Редактировать лот</span>
+          <Link to="/profile"><span className="lot-form__desktop-crumb">Личный кабинет</span><span className="lot-form__mobile-crumb">← Назад</span></Link> <span aria-hidden="true">/</span> <span aria-current="page">Редактировать лот</span>
         </nav>
         <h1 className="create-lot-page__title">Редактировать лот</h1>
 
-        <form onSubmit={handleSave} noValidate>
+        <form onSubmit={handleSave} noValidate aria-busy={busy}>
           <section className="create-lot-page__card create-lot-page__main-card" aria-labelledby="edit-main-title">
             <h2 id="edit-main-title">Основное</h2>
             <div className="create-lot-page__field-group">
@@ -289,7 +242,7 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
             <h2 id="edit-characteristics-title">Характеристики</h2>
             <p className="create-lot-page__section-note">Набор полей зависит от выбранной категории</p>
             <div className="edit-lot-page__characteristics-grid">
-              {categoryFields[values.category].map((field) => (
+              {categoryFields[values.category || 'home'].map((field) => (
                 <label key={field}>
                   <span className="create-lot-page__label">{field}</span>
                   <input value={values.characteristics[field] ?? ''} onChange={(event) => update('characteristics', { ...values.characteristics, [field]: event.target.value })} />
@@ -306,6 +259,8 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
             <button type="button" className="edit-lot-page__add-characteristic" onClick={addCharacteristic}>+ Добавить характеристику</button>
           </section>}
 
+          <LocationFields value={values.location} onChange={value => update('location', value)} errors={errors} />
+
           <section className="create-lot-page__card create-lot-page__price-card" aria-labelledby="edit-price-title">
             <h2 id="edit-price-title">Стоимость и обмен</h2>
             <p className="create-lot-page__section-note">Стоимость — ориентир, предлагайте равноценный обмен или договоритесь о доплате.</p>
@@ -314,6 +269,7 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
               price={values.price}
               onPriceChange={(price) => update('price', price)}
             />
+            {errors.price && <p className="create-lot-page__error" role="alert">{errors.price}</p>}
             <div className="create-lot-page__field-group create-lot-page__last-field">
               <label className="create-lot-page__label" htmlFor={`${inputId}-wanted`}>Желаемый обмен</label>
               <input id={`${inputId}-wanted`} value={values.desiredExchange} onChange={(event) => update('desiredExchange', event.target.value)} aria-invalid={Boolean(errors.desiredExchange)} />
@@ -323,8 +279,8 @@ function EditLotForm({ lot }: { lot: CatalogLot }) {
 
           {notice && <p className="create-lot-page__notice" role="status">{notice}</p>}
           <div className="create-lot-page__actions edit-lot-page__actions">
-            <button type="button" className="edit-lot-page__delete" onClick={() => setNotice('Удаление объявления станет доступно после подключения API. Сейчас это демонстрационная страница.')}>Удалить лот</button>
-            <button type="submit" className="create-lot-page__publish edit-lot-page__save">Сохранить изменения</button>
+            <button type="button" className="edit-lot-page__delete" disabled={busy} onClick={handleDelete}>Удалить лот</button>
+            <button type="submit" className="create-lot-page__publish edit-lot-page__save" disabled={busy}>{busy ? 'Сохранение…' : 'Сохранить изменения'}</button>
           </div>
         </form>
       </div>
@@ -336,6 +292,7 @@ function EditLotPage() {
   const { id } = useParams()
   const lot = useAppSelector((state) => state.lots.items.find((item) => String(item.id) === id))
   if (!lot) return <PreviewPage title="Лот не найден" description="Проверьте адрес или вернитесь в каталог." />
+  if (lot.ownerId !== DEMO_USER_ID) return <PreviewPage title="Нет доступа" description="Редактировать можно только свои лоты." />
   return <EditLotForm key={lot.id} lot={lot} />
 }
 
