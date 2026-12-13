@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import type { CatalogLot } from '../../data/catalogLots'
+import { signOut } from '../../features/auth/authSlice'
 import { DEMO_USER_ID, getInitials, updateProfile } from '../../features/profile/profileSlice'
 import airFryerPhoto from '../../assets/profile/air-fryer.webp'
 import './ProfilePage.css'
@@ -30,8 +31,9 @@ function ActionIcon({ edit = false }: { edit?: boolean }) {
 }
 
 function ProfileCard() {
-  const { name, city } = useAppSelector((state) => state.profile)
+  const { name, city, email } = useAppSelector((state) => state.profile)
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
   const [nameInput, setNameInput] = useState(name)
   const [cityInput, setCityInput] = useState(city)
@@ -49,13 +51,14 @@ function ProfileCard() {
         <div className="profile-card__rating"><svg viewBox="0 0 24 24" fill="#ffc700" aria-hidden="true"><path d="m12 1 3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6L5.2 22l1.3-7.6L1 9l7.6-1.1Z"/></svg><span><strong>4,9</strong> · 17 отзывов</span></div>
       </div>
     </div>
-    <div className="profile-card__contacts"><p>Телефон: +7 ··· ··· 0123</p><p>Почта: a······@mail.ru</p></div>
+    <div className="profile-card__contacts"><p>Телефон: +7 ··· ··· 0123</p><p>Почта: {`${email.slice(0, 1)}······@${email.split('@')[1] ?? 'example.com'}`}</p></div>
     {editing ? <form className="profile-card__form" onSubmit={save}>
       <label>Имя<input required maxLength={50} value={nameInput} onChange={(event) => setNameInput(event.target.value)} /></label>
       <label>Город<input required maxLength={50} value={cityInput} onChange={(event) => setCityInput(event.target.value)} /></label>
       <button className="profile-button" type="submit">Сохранить</button>
       <button className="profile-button profile-button--outline" type="button" onClick={() => setEditing(false)}>Отмена</button>
     </form> : <button className="profile-button profile-button--outline" type="button" onClick={() => {setNameInput(name);setCityInput(city);setEditing(true)}}>Редактировать профиль</button>}
+    <button className="profile-card__logout" type="button" onClick={() => { dispatch(signOut()); navigate('/', { replace: true }) }}>Выйти из демо-аккаунта</button>
   </aside>
 }
 

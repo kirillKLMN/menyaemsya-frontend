@@ -126,3 +126,6 @@
   .profile-lots { padding-inline: 14px; }
   .profile-lot__text h3 { font-size: 15px; }
 }
+
+.profile-card__logout { display: block; margin: 15px auto 0; padding: 4px; background: transparent; border: 0; color: var(--color-primary); font: inherit; font-size: 14px; cursor: pointer; }
+.profile-card__logout:hover { text-decoration: underline; }

@@ -641,3 +641,5 @@
     font-size: 25px;
   }
 }
+
+.lot-details-page__message:disabled { opacity: .7; cursor: not-allowed; }

@@ -1,6 +1,10 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { useAppDispatch, useAppSelector } from '../../app/hooks'
+import { signIn } from '../../features/auth/authSlice'
+import { DEMO_EMAIL, DEMO_PASSWORD, demoCredentialsMatch, returnPath } from '../../features/auth/demoSession'
+import { setDemoAlias } from '../../features/profile/profileSlice'
 import './AuthPage.css'
 
 type AuthMode = 'login' | 'register'
@@ -15,6 +19,16 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function AuthPage({ mode }: AuthPageProps) {
   const isRegister = mode === 'register'
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const aliasEmail = useAppSelector(state => state.profile.email)
+  const destination = returnPath(location.state?.from)
+
+  function enterDemo(remember: boolean) {
+    dispatch(signIn({ remember }))
+    navigate(destination, { replace: true })
+  }
   const formId = useId()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -45,10 +59,11 @@ function AuthPage({ mode }: AuthPageProps) {
       nextErrors.email = 'Некорректный адрес электронной почты'
     }
 
-    if (isRegister && password.length < 8) {
-      nextErrors.password = 'Пароль должен быть не менее 8 символов'
-    } else if (!isRegister && password.length === 0) {
-      nextErrors.password = 'Введите пароль'
+    if (password !== DEMO_PASSWORD) {
+      nextErrors.password = `Для демонстрации используйте пароль ${DEMO_PASSWORD}`
+    }
+    if (!isRegister && !nextErrors.email && !nextErrors.password && !demoCredentialsMatch(email, password, aliasEmail)) {
+      nextErrors.email = 'Используйте тестовую почту или почту, указанную при демо-регистрации'
     }
 
     if (isRegister && !acceptedTerms) {
@@ -61,10 +76,8 @@ function AuthPage({ mode }: AuthPageProps) {
       return
     }
 
-    // No auth API is connected yet. Never treat a locally valid form as a signed-in account.
-    setNotice(isRegister
-      ? 'Форма заполнена верно. Создание аккаунта станет доступно после подключения API.'
-      : 'Форма заполнена верно. Вход в аккаунт станет доступен после подключения API.')
+    if (isRegister) dispatch(setDemoAlias({ name: name.trim(), email: email.trim().toLowerCase() }))
+    enterDemo(!isRegister && rememberMe)
   }
 
   return (
@@ -72,7 +85,9 @@ function AuthPage({ mode }: AuthPageProps) {
       <div className="auth-layout">
         <section className="auth-intro" aria-label="О сервисе Меняемся">
           <h1 className="auth-intro__title">
-            {isRegister ? 'Новые возможности начинаются с обмена' : 'Ваш следующий обмен уже где-то рядом'}
+            {isRegister
+              ? <>Новые возможности<br />начинаются с <span className="auth-intro__accent">обмена</span></>
+              : <>Ваш следующий обмен<br />уже где-то <span className="auth-intro__accent">рядом</span></>}
           </h1>
           <p className="auth-intro__description">
             {isRegister
@@ -87,7 +102,8 @@ function AuthPage({ mode }: AuthPageProps) {
             {isRegister ? 'Давайте знакомиться' : 'С возвращением!'}
           </h2>
 
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={handleSubmit} noValidate aria-describedby={`${formId}-demo-note`}>
+            <p className="auth-visually-hidden" id={`${formId}-demo-note`}>Демо-режим. Не вводите реальные пароли или личные данные. Тестовая почта: {DEMO_EMAIL}. Пароль: {DEMO_PASSWORD}.</p>
             <div className="auth-card__fields">
               {isRegister && (
                 <div className="auth-field">
@@ -131,7 +147,8 @@ function AuthPage({ mode }: AuthPageProps) {
                     id={`${formId}-password`}
                     type={showPassword ? 'text' : 'password'}
                     name="password"
-                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    autoComplete="off"
+                    title="Демонстрационная форма. Не вводите реальный пароль."
                     placeholder={isRegister ? 'Придумайте пароль' : 'Введите пароль'}
                     value={password}
                     onChange={(event) => updateField('password', event.target.value)}
@@ -167,7 +184,7 @@ function AuthPage({ mode }: AuthPageProps) {
                     aria-invalid={Boolean(errors.terms)}
                   />
                   <span>
-                    Я принимаю <button type="button" className="auth-card__legal-link" onClick={() => setNotice('Текст условий использования пока не опубликован.')}>условия использования</button><br className="auth-agreement__desktop-break" /> и <button type="button" className="auth-card__legal-link" onClick={() => setNotice('Политика конфиденциальности пока не опубликована.')}>политику конфиденциальности</button>
+                    Я принимаю <button type="button" className="auth-card__legal-link" onClick={() => setNotice('Текст условий использования пока не опубликован.')}>условия использования</button> и <button type="button" className="auth-card__legal-link" onClick={() => setNotice('Политика конфиденциальности пока не опубликована.')}>политику конфиденциальности</button>
                   </span>
                 </label>
                 {errors.terms && <p className="auth-field__error" role="alert">{errors.terms}</p>}
@@ -194,11 +211,12 @@ function AuthPage({ mode }: AuthPageProps) {
               <button type="submit" className="auth-card__submit">
                 {isRegister ? 'Зарегистрироваться' : 'Войти'}
               </button>
-              <Link className="auth-card__switch" to={isRegister ? '/login' : '/register'}>
+              <Link className="auth-card__switch" to={isRegister ? '/login' : '/register'} state={location.state}>
                 {isRegister ? 'Войти' : 'Зарегистрироваться'}
               </Link>
             </div>
           </form>
+
         </section>
       </div>
     </main>
