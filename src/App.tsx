@@ -1,6 +1,6 @@
 import './App.css'
 import { useLayoutEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 
 import { CallToAction } from './components/CallToAction'
 import { Footer } from './components/Footer'
@@ -10,6 +10,7 @@ import { HowItWorks } from './components/HowItWorks'
 import { Benefits } from './components/Benefits'
 import { PopularCategories } from './components/PopularCategories'
 import { FreshLots } from './components/FreshLots'
+import { RequireDemoAuth } from './features/auth/RequireDemoAuth'
 import { useAppSelector } from './app/hooks'
 import { PreviewPage } from './pages/DemoPages'
 import { CatalogPage } from './pages/CatalogPage/CatalogPage'
@@ -39,6 +40,7 @@ function ScrollOnNavigation() {
 
 function App() {
   const location = useLocation()
+  const signedIn = useAppSelector((state) => state.auth.signedIn)
   const lots = useAppSelector((state) => state.lots.items)
   const isProfilePage = location.pathname === '/profile' || location.pathname.startsWith('/profile/offers/') || /^\/lots\/[^/]+\/exchange$/.test(location.pathname)
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register'
@@ -48,7 +50,7 @@ function App() {
   return (
     <div className={isAuthPage ? 'auth-app' : location.pathname === '/' ? 'home-page' : isProfilePage ? 'profile-app' : location.pathname === '/catalog' ? 'catalog-app' : isCreateLotPage || isEditLotPage ? 'create-lot-app' : location.pathname.startsWith('/lots/') ? 'lot-details-app' : 'app-page'}>
       <ScrollOnNavigation />
-      <Header showDemoCatalogUser={isProfilePage || location.pathname === '/catalog' || location.pathname.startsWith('/lots/')} />
+      <Header />
 
       <Routes>
         <Route path="/" element={
@@ -61,15 +63,17 @@ function App() {
             <CallToAction />
           </main>
         } />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/offers/:id" element={<OfferDetailsPage />} />
         <Route path="/catalog" element={<CatalogPage />} />
         <Route path="/lots/:id" element={<LotDetailsPage />} />
-        <Route path="/lots/:id/exchange" element={<CreateOfferPage />} />
-        <Route path="/lots/new" element={<CreateLotPage />} />
-        <Route path="/lots/:id/edit" element={<EditLotPage />} />
-        <Route path="/login" element={<AuthPage mode="login" />} />
-        <Route path="/register" element={<AuthPage mode="register" />} />
+        <Route element={<RequireDemoAuth />}>
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile/offers/:id" element={<OfferDetailsPage />} />
+          <Route path="/lots/:id/exchange" element={<CreateOfferPage />} />
+          <Route path="/lots/new" element={<CreateLotPage />} />
+          <Route path="/lots/:id/edit" element={<EditLotPage />} />
+        </Route>
+        <Route path="/login" element={signedIn ? <Navigate to="/profile" replace /> : <AuthPage key="login" mode="login" />} />
+        <Route path="/register" element={signedIn ? <Navigate to="/profile" replace /> : <AuthPage key="register" mode="register" />} />
         <Route path="/map" element={<PreviewPage title="Карта объявлений" description="Интерактивную карту подключим вместе с геоданными объявлений. Сейчас можно просмотреть предложения в каталоге." />} />
         <Route path="*" element={<PreviewPage title="Страница не найдена" description="Такого адреса пока нет в приложении." />} />
       </Routes>

@@ -3,6 +3,8 @@ import favoritesReducer, { FAVORITES_STORAGE_KEY, removeFavorite } from '../feat
 import lotsReducer, { removeLot } from '../features/lots/lotsSlice'
 import themeReducer, { THEME_STORAGE_KEY } from '../features/theme/themeSlice'
 
+import authReducer from '../features/auth/authSlice'
+import { DEMO_ALIAS_KEY, saveDemoSession } from '../features/auth/demoSession'
 import profileReducer from '../features/profile/profileSlice'
 import offersReducer, { OFFERS_STORAGE_KEY, OUTGOING_STORAGE_KEY } from '../features/offers/offersSlice'
 
@@ -14,6 +16,7 @@ export const store = configureStore({
     lots: lotsReducer,
     theme: themeReducer,
     profile: profileReducer,
+    auth: authReducer,
     offers: offersReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listenerMiddleware.middleware),
@@ -32,9 +35,19 @@ startListening({
 // Keep side effects outside the reducers, which must remain pure.
 let previousFavorites = store.getState().favorites.ids
 let previousTheme = store.getState().theme.mode
+let previousAuth = store.getState().auth
+let previousProfile = store.getState().profile
 let previousOffers = store.getState().offers.items
 store.subscribe(() => {
-  const { favorites, theme, offers } = store.getState()
+  const { favorites, theme, offers, auth, profile } = store.getState()
+  if (auth !== previousAuth) {
+    previousAuth = auth
+    saveDemoSession(auth)
+  }
+  if (profile !== previousProfile) {
+    previousProfile = profile
+    try { localStorage.setItem(DEMO_ALIAS_KEY, JSON.stringify(profile)) } catch { /* session-only fallback */ }
+  }
   if (offers.items !== previousOffers) {
     previousOffers = offers.items
     try {

@@ -303,3 +303,8 @@
   .site-header--catalog-demo .site-header__account-navigation { display: none; }
   .site-header--catalog-demo .site-header__mobile-profile { display: block; color: var(--color-primary); font-size: 20px; text-decoration: none; }
 }
+
+.site-header__logout { border: 0; background: transparent; padding: 0; text-align: left; font: inherit; cursor: pointer; }
+.site-header__demo-user { min-width: 0; }
+.site-header__demo-user > span:last-child { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-header__demo-avatar { flex-shrink: 0; }

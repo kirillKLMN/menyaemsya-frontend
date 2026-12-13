@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import menuIcon from '../assets/figma/menu-icon.svg'
-import { useAppSelector } from '../app/hooks'
+import { useAppDispatch, useAppSelector } from '../app/hooks'
+import { signOut } from '../features/auth/authSlice'
 import { getInitials } from '../features/profile/profileSlice'
 import { ThemeSwitch } from './ThemeSwitch'
 import './Header.css'
 
-type HeaderProps = {
-  showDemoCatalogUser?: boolean
-}
-
-function Header({ showDemoCatalogUser = false }: HeaderProps) {
+function Header() {
+  const showDemoCatalogUser = useAppSelector(state => state.auth.signedIn)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const profileName = useAppSelector((state) => state.profile.name)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
@@ -97,12 +97,13 @@ function Header({ showDemoCatalogUser = false }: HeaderProps) {
           </nav>
 
           {showDemoCatalogUser && <Link className="site-header__mobile-profile" to="/profile" onClick={closeMenu}>Личный кабинет</Link>}
-          <nav className="site-header__account-navigation" aria-label="Учётная запись">
+          {showDemoCatalogUser && <button className="site-header__mobile-profile site-header__logout" type="button" onClick={() => { closeMenu(); dispatch(signOut()); navigate('/', { replace: true }) }}>Выйти</button>}
+          {!showDemoCatalogUser && <nav className="site-header__account-navigation" aria-label="Учётная запись">
             <ul className="site-header__account-links">
               <li><Link className="site-header__login" to="/login" onClick={closeMenu}>Войти</Link></li>
               <li><Link className="site-header__register" to="/register" onClick={closeMenu}>Регистрация</Link></li>
             </ul>
-          </nav>
+          </nav>}
         </div>
 
         {showDemoCatalogUser && (

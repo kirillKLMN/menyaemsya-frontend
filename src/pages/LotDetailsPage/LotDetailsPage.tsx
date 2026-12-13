@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { LotCard } from '../../components/LotCard'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
 import { categories, conditions } from '../../features/lot-form/lotForm'
-import { DEMO_USER_ID } from '../../features/profile/profileSlice'
+import { DEMO_USER_ID, getInitials } from '../../features/profile/profileSlice'
 import { toggleFavorite } from '../../features/favorites/favoritesSlice'
 import bikePhoto from '../../assets/figma/lot-bike-raw.png'
 import bikeCoverThumbnail from '../../assets/lot-details/bike-cover-thumb.png'
@@ -52,6 +52,8 @@ function HeartIcon({ filled = false }: { filled?: boolean }) {
 function LotDetailsPage() {
   const { id } = useParams()
   const dispatch = useAppDispatch()
+  const signedIn = useAppSelector(state => state.auth.signedIn)
+  const profileName = useAppSelector(state => state.profile.name)
   const catalogLots = useAppSelector((state) => state.lots.items)
   const isFavorite = useAppSelector((state) => state.favorites.ids.some((lotId) => String(lotId) === id))
   const lot = catalogLots.find((item) => String(item.id) === id)
@@ -63,6 +65,7 @@ function LotDetailsPage() {
     return <PreviewPage title="Лот не найден" description="Проверьте адрес или вернитесь в каталог." />
   }
 
+  const sellerName = lot.ownerId === DEMO_USER_ID ? profileName : lot.ownerName ?? 'Пользователь'
   const selectedPhoto = gallerySelection.lotId === id ? gallerySelection.index : 0
   const currentPhoto = gallery[Math.min(selectedPhoto, gallery.length - 1)]
   const recommendations = [4, 5, 6, 3, 1, 2]
@@ -127,7 +130,7 @@ function LotDetailsPage() {
               </div>
               <div className="lot-details-page__actions">
                 <div className="lot-details-page__offer-row">
-                  <Link to={lot.ownerId === DEMO_USER_ID ? `/lots/${lot.id}/edit` : `/lots/${lot.id}/exchange`} className="lot-details-page__offer">{lot.ownerId === DEMO_USER_ID ? 'Редактировать лот' : 'Предложить обмен'}</Link>
+                  <Link to={lot.ownerId === DEMO_USER_ID ? `/lots/${lot.id}/edit` : `/lots/${lot.id}/exchange`} className="lot-details-page__offer">{lot.ownerId === DEMO_USER_ID ? (signedIn ? 'Редактировать лот' : 'Войти для редактирования') : 'Предложить обмен'}</Link>
                   <button
                     type="button"
                     className={`lot-details-page__favorite${isFavorite ? ' is-active' : ''}`}
@@ -138,13 +141,13 @@ function LotDetailsPage() {
                     <HeartIcon filled={isFavorite} />
                   </button>
                 </div>
-                <Link to="/login" className="lot-details-page__message">Написать владельцу</Link>
+                <button type="button" className="lot-details-page__message" disabled title="Сообщения появятся после подключения сервера">Сообщения пока недоступны</button>
               </div>
             </div>
             <div className="lot-details-page__seller-card">
-              <div className="lot-details-page__seller-avatar" aria-hidden="true">{lot.ownerName ? lot.ownerName.split(' ').map((part) => part[0]).join('') : 'АС'}</div>
+              <div className="lot-details-page__seller-avatar" aria-hidden="true">{getInitials(sellerName)}</div>
               <div>
-                <h2>{lot.ownerName ?? 'Алексей С.'}</h2>
+                <h2>{sellerName}</h2>
                 {!lot.offerOnly && <p><span className="lot-details-page__star" aria-hidden="true">★</span> 4,9</p>}
               </div>
             </div>
