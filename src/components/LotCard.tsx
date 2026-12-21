@@ -6,7 +6,7 @@ import { toggleFavorite } from '../features/favorites/favoritesSlice'
 import './LotCard.css'
 
 type LotCardProps = {
-  lot: Lot
+  lot: Omit<Lot, 'id' | 'ownerId' | 'categoryId'> & { id: string | number }
   variant?: 'default' | 'catalog'
   meta?: string
   embeddedImageDecorations?: boolean
@@ -14,7 +14,7 @@ type LotCardProps = {
 
 function LotCard({ lot, variant = 'default', meta, embeddedImageDecorations = false }: LotCardProps) {
   const dispatch = useAppDispatch()
-  const isFavorite = useAppSelector((state) => state.favorites.ids.includes(lot.id))
+  const isFavorite = useAppSelector((state) => typeof lot.id === 'number' && state.favorites.ids.includes(lot.id))
   const lotType = lot.type === 'product' ? 'Товар' : 'Услуга'
 
   const formattedPrice =
@@ -49,13 +49,13 @@ function LotCard({ lot, variant = 'default', meta, embeddedImageDecorations = fa
         </span>
       </Link>
 
-      {variant === 'catalog' && (
+      {variant === 'catalog' && typeof lot.id === 'number' && (
         <button
           className={`lot-card__favorite${isFavorite ? ' is-active' : ''}`}
           type="button"
           aria-label={isFavorite ? `Убрать из избранного: ${lot.title}` : `Добавить в избранное: ${lot.title}`}
           aria-pressed={Boolean(isFavorite)}
-          onClick={() => dispatch(toggleFavorite(lot.id))}
+          onClick={() => { if (typeof lot.id === 'number') dispatch(toggleFavorite(lot.id)) }}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" fill={isFavorite ? 'currentColor' : 'none'}>
             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />

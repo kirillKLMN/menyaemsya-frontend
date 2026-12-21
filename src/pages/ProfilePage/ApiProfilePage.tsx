@@ -1,10 +1,13 @@
 import { Link } from 'react-router'
 import { useAppSelector } from '../../app/hooks'
 import { getInitials } from '../../features/profile/profileSlice'
+import { getMyLots, lotStatus } from '../../api/lots'
+import { useResource } from '../../api/useResource'
 import './ProfilePage.css'
 
 export function ApiProfilePage() {
   const user = useAppSelector(state => state.auth.user)
+  const result = useResource(getMyLots)
   if (!user) return null
 
   return <main className="profile-page">
@@ -26,8 +29,15 @@ export function ApiProfilePage() {
         <p>Сервер пока не поддерживает выход из аккаунта. Для тестирования другой учётной записи откройте новое приватное окно браузера.</p>
       </aside>
       <section className="profile-lots profile-lots--pending">
-        <h2>Мои лоты</h2>
-        <p>Лоты, обмены и редактирование профиля ещё не подключены к API.</p>
+        <div className="profile-lots__header"><div><h2>Мои лоты</h2>{result.status === 'ready' && <p>{result.data.length} лотов</p>}</div><Link className="profile-button" to="/lots/new">+ Создать лот</Link></div>
+        <div className="profile-lots__divider" />
+        {result.status === 'loading' && <p role="status">Загрузка лотов…</p>}
+        {result.status === 'error' && <p role="alert">Не удалось загрузить лоты. Обновите страницу.</p>}
+        {result.status === 'ready' && (result.data.length === 0 ? <p>У вас пока нет лотов.</p> : <ul className="profile-lots__list">{result.data.map(lot => <li key={lot.id} className="profile-lot">
+          <div className="profile-lot__info"><div className="profile-lot__text"><h3><Link to={`/lots/${lot.id}`}>{lot.title}</Link></h3><p>Хочу: {lot.desiredExchange || 'Не указан'}</p><p>{lotStatus(lot)}</p></div></div>
+          <div className="profile-lot__price">{lot.estimatedValue === null ? 'Не указана' : `~${lot.estimatedValue.toLocaleString('ru-RU')} ₽`}</div>
+          <Link to={`/lots/${lot.id}/edit`}>Изменить</Link>
+        </li>)}</ul>)}
       </section>
     </div>
   </main>

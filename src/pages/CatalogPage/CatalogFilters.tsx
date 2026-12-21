@@ -7,6 +7,7 @@ type CatalogFiltersProps = {
   onReset: () => void
   onApply: () => void
   count: number
+  real?: boolean
 }
 
 const conditions: { label: string; value: LotCondition }[] = [
@@ -15,7 +16,7 @@ const conditions: { label: string; value: LotCondition }[] = [
   { label: 'Бывшее в использовании', value: 'used' },
 ]
 
-function CatalogFilters({ filters, onChange, onReset, onApply, count }: CatalogFiltersProps) {
+function CatalogFilters({ filters, onChange, onReset, onApply, count, real = false }: CatalogFiltersProps) {
   function toggleCondition(value: LotCondition) {
     onChange((previous) => ({
       ...previous,
@@ -78,7 +79,7 @@ function CatalogFilters({ filters, onChange, onReset, onApply, count }: CatalogF
         <p className="catalog-filters__hint">Оценка лота, а не цена покупки</p>
       </fieldset>
 
-      <fieldset className="catalog-filters__group catalog-filters__group--checks">
+      {!real && <fieldset className="catalog-filters__group catalog-filters__group--checks">
         <legend>Состояние товара</legend>
         {conditions.map((condition) => (
           <label key={condition.value} className="catalog-filters__checkbox">
@@ -90,9 +91,9 @@ function CatalogFilters({ filters, onChange, onReset, onApply, count }: CatalogF
             <span>{condition.label}</span>
           </label>
         ))}
-      </fieldset>
+      </fieldset>}
 
-      <fieldset className="catalog-filters__group catalog-filters__group--checks">
+      {!real && <fieldset className="catalog-filters__group catalog-filters__group--checks">
         <legend>Дополнительно</legend>
         <label className="catalog-filters__checkbox">
           <input
@@ -110,7 +111,7 @@ function CatalogFilters({ filters, onChange, onReset, onApply, count }: CatalogF
           />
           <span>Обмен с доплатой</span>
         </label>
-      </fieldset>
+      </fieldset>}
 
       <button className="catalog-filters__apply" type="button" onClick={onApply}>
         Показать {count} {count === 1 ? 'лот' : count >= 2 && count <= 4 ? 'лота' : 'лотов'}

@@ -6,6 +6,9 @@ import { useAppSelector } from '../../app/hooks'
 import { CatalogFilters } from './CatalogFilters'
 import { defaultCatalogFilters } from './catalogFilterState'
 import type { CatalogFilterState } from './catalogFilterState'
+import type { ApiCategory } from '../../api/categories'
+import { lotDate } from '../../api/lots'
+import type { ApiLot } from '../../api/lots'
 import './CatalogPage.css'
 
 const PAGE_SIZE = 6
@@ -56,16 +59,34 @@ function FilterIcon() {
   )
 }
 
-function CatalogPage() {
+type ApiData = { categories: ApiCategory[]; lots: ApiLot[] }
+
+function CatalogPage({ apiData }: { apiData?: ApiData }) {
+  const real = Boolean(apiData)
+  const categoryChoices = apiData
+    ? [{ label: 'Все категории', value: '' }, ...apiData.categories.map(c => ({ label: c.name ?? 'Без названия', value: c.id }))]
+    : categories
   const [searchParams, setSearchParams] = useSearchParams()
-  const activeCategory = searchParams.get('category') ?? ''
+  const requestedCategory = searchParams.get('category') ?? ''
+  const activeCategory = apiData
+    ? apiData.categories.find(c => c.id === requestedCategory || c.name === categories.find(d => d.value === requestedCategory)?.label)?.id ?? ''
+    : requestedCategory
   const [searchInput, setSearchInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [city, setCity] = useState('Все города')
   const [sort, setSort] = useState('newest')
-  const [filters, setFilters] = useState<CatalogFilterState>(defaultCatalogFilters)
+  const [filters, setFilters] = useState<CatalogFilterState>(() => real ? { ...defaultCatalogFilters, withPhotos: false } : defaultCatalogFilters)
   const [page, setPage] = useState(1)
-  const catalogLots = useAppSelector((state) => state.lots.items)
+  const demoLots = useAppSelector((state) => state.lots.items)
+  const catalogLots = useMemo(() => apiData ? apiData.lots.map(lot => ({
+    id: lot.id, title: lot.title, description: lot.description,
+    desiredExchange: lot.desiredExchange || 'Не указан',
+    category: lot.categoryId, type: lot.type === 0 ? 'product' as const : 'service' as const,
+    estimatedPrice: lot.estimatedValue, city: '', publishedAt: lotDate(lot),
+    sortDate: lot.publishedAt ?? lot.createdAt, imageUrls: [] as string[],
+    condition: undefined, hasPhoto: false, acceptsExtraPayment: false,
+    offerOnly: false, embeddedImageDecorations: false,
+  })) : demoLots.map(lot => ({ ...lot, sortDate: '' })), [apiData, demoLots])
   const [isFilterOpen, setIsFilterOpen] = useState(false)
 
   useEffect(() => {
@@ -93,7 +114,7 @@ function CatalogPage() {
         const matchesCity = city === 'Все города' || lot.city === city
         const matchesType = filters.lotType === 'all' || lot.type === filters.lotType
         const matchesPrice = lot.estimatedPrice === null ? filters.priceFrom === '' && filters.priceTo === '' : lot.estimatedPrice >= min && lot.estimatedPrice <= max
-        const matchesCondition = !filters.conditions.length || filters.conditions.includes(lot.condition)
+        const matchesCondition = !filters.conditions.length || (lot.condition !== undefined && filters.conditions.includes(lot.condition))
         const matchesPhoto = !filters.withPhotos || lot.hasPhoto
         const matchesPayment = !filters.withExtraPayment || lot.acceptsExtraPayment
 
@@ -103,9 +124,9 @@ function CatalogPage() {
       .sort((first, second) => {
         if (sort === 'cheap') return (first.estimatedPrice ?? 0) - (second.estimatedPrice ?? 0)
         if (sort === 'expensive') return (second.estimatedPrice ?? 0) - (first.estimatedPrice ?? 0)
-        return 0
+        return real ? second.sortDate.localeCompare(first.sortDate) : 0
       })
-  }, [activeCategory, catalogLots, city, filters, searchQuery, sort])
+  }, [activeCategory, catalogLots, city, filters, real, searchQuery, sort])
 
   const pageCount = Math.ceil(filteredLots.length / PAGE_SIZE)
   const currentPage = Math.min(page, Math.max(pageCount, 1))
@@ -128,12 +149,13 @@ function CatalogPage() {
   }
 
   function resetFilters() {
-    setFilters(defaultCatalogFilters)
+    setFilters(real ? { ...defaultCatalogFilters, withPhotos: false } : defaultCatalogFilters)
     setPage(1)
   }
 
   const filterPanel = (
     <CatalogFilters
+      real={real}
       filters={filters}
       onChange={setFilters}
       onReset={resetFilters}
@@ -164,17 +186,17 @@ function CatalogPage() {
               />
               <button type="submit">Найти</button>
             </form>
-            <label className="catalog-page__city">
+            {!real && <label className="catalog-page__city">
               <PinIcon />
               <select value={city} aria-label="Выбрать город" onChange={(event) => { setCity(event.target.value); setPage(1) }}>
                 {[...new Set([...cities, ...catalogLots.filter(lot=>!lot.offerOnly).map(lot=>lot.city)])].map((item) => <option key={item} value={item}>{item}</option>)}
               </select>
               <span className="catalog-page__select-chevron" aria-hidden="true" />
-            </label>
+            </label>}
           </div>
 
           <nav className="catalog-page__categories" aria-label="Категории каталога">
-            {categories.map((item) => (
+            {categoryChoices.map((item) => (
               <button
                 type="button"
                 key={item.value}
@@ -234,7 +256,7 @@ function CatalogPage() {
                     key={lot.id}
                     lot={lot}
                     variant="catalog"
-                    meta={`${lot.city} · ${lot.publishedAt}`}
+                    meta={real ? lot.publishedAt : `${lot.city} · ${lot.publishedAt}`}
                     embeddedImageDecorations={lot.embeddedImageDecorations}
                   />
                 ))}

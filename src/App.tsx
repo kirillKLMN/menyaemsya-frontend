@@ -22,6 +22,9 @@ import { ProfilePage } from './pages/ProfilePage/ProfilePage'
 import { OfferDetailsPage } from './pages/OfferDetailsPage/OfferDetailsPage'
 import { CreateOfferPage } from './pages/CreateOfferPage/CreateOfferPage'
 import { EditLotPage } from './pages/EditLotPage/EditLotPage'
+import { ApiCatalogPage } from './pages/CatalogPage/ApiCatalogPage'
+import { ApiLotDetailsPage } from './pages/LotDetailsPage/ApiLotDetailsPage'
+import { ApiLotForm } from './pages/CreateLotPage/ApiLotForm'
 import { ApiProfilePage } from './pages/ProfilePage/ApiProfilePage'
 import { apiMode } from './api/mode'
 import { getCurrentUser } from './api/auth'
@@ -95,15 +98,15 @@ function App() {
             <CallToAction />
           </main>
         } />
-        <Route path="/catalog" element={apiMode ? integrationPending : <CatalogPage />} />
+        <Route path="/catalog" element={apiMode ? <ApiCatalogPage /> : <CatalogPage />} />
         <Route path="/favorites" element={apiMode ? integrationPending : <FavoritesPage />} />
-        <Route path="/lots/:id" element={apiMode ? integrationPending : <LotDetailsPage />} />
+        <Route path="/lots/:id" element={apiMode ? <ApiLotDetailsPage /> : <LotDetailsPage />} />
         <Route element={<RequireDemoAuth />}>
           <Route path="/profile" element={apiMode ? <ApiProfilePage /> : <ProfilePage />} />
           <Route path="/profile/offers/:id" element={apiMode ? integrationPending : <OfferDetailsPage />} />
           <Route path="/lots/:id/exchange" element={apiMode ? integrationPending : <CreateOfferPage />} />
-          <Route path="/lots/new" element={apiMode ? integrationPending : <CreateLotPage />} />
-          <Route path="/lots/:id/edit" element={apiMode ? integrationPending : <EditLotPage />} />
+          <Route path="/lots/new" element={apiMode ? <ApiLotForm /> : <CreateLotPage />} />
+          <Route path="/lots/:id/edit" element={apiMode ? <ApiLotForm editing /> : <EditLotPage />} />
         </Route>
         <Route path="/login" element={signedIn ? <Navigate to="/profile" replace /> : <AuthPage key="login" mode="login" />} />
         <Route path="/register" element={signedIn ? <Navigate to="/profile" replace /> : <AuthPage key="register" mode="register" />} />
