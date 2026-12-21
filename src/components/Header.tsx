@@ -9,7 +9,7 @@ import './Header.css'
 
 function Header() {
   const showDemoCatalogUser = useAppSelector(state => state.auth.signedIn)
-  const profileName = useAppSelector((state) => state.profile.name)
+  const profileName = useAppSelector((state) => state.auth.user?.userName ?? state.profile.name)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {

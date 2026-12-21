@@ -1,10 +1,13 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
-import { signIn } from '../../features/auth/authSlice'
+import { signIn, setApiSession } from '../../features/auth/authSlice'
 import { DEMO_EMAIL, DEMO_PASSWORD, demoCredentialsMatch, returnPath } from '../../features/auth/demoSession'
 import { setDemoAlias } from '../../features/profile/profileSlice'
+import { apiMode } from '../../api/mode'
+import { getCurrentUser, loginUser, registerUser } from '../../api/auth'
+import { ApiError } from '../../api/client'
 import './AuthPage.css'
 
 type AuthMode = 'login' | 'register'
@@ -38,6 +41,8 @@ function AuthPage({ mode }: AuthPageProps) {
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [errors, setErrors] = useState<AuthErrors>({})
   const [notice, setNotice] = useState('')
+  const [pending, setPending] = useState(false)
+  const submitting = useRef(false)
 
   function updateField(field: FieldName, value: string) {
     setErrors((current) => ({ ...current, [field]: undefined }))
@@ -47,8 +52,9 @@ function AuthPage({ mode }: AuthPageProps) {
     if (field === 'password') setPassword(value)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (submitting.current) return
     const nextErrors: AuthErrors = {}
 
     if (isRegister && (name.trim().length < 2 || name.trim().length > 30)) {
@@ -59,10 +65,13 @@ function AuthPage({ mode }: AuthPageProps) {
       nextErrors.email = 'Некорректный адрес электронной почты'
     }
 
-    if (password !== DEMO_PASSWORD) {
+    if (apiMode && (!password || (isRegister && password.length < 8))) {
+      nextErrors.password = isRegister ? 'Введите не менее 8 символов' : 'Введите пароль'
+    }
+    if (!apiMode && password !== DEMO_PASSWORD) {
       nextErrors.password = `Для демонстрации используйте пароль ${DEMO_PASSWORD}`
     }
-    if (!isRegister && !nextErrors.email && !nextErrors.password && !demoCredentialsMatch(email, password, aliasEmail)) {
+    if (!apiMode && !isRegister && !nextErrors.email && !nextErrors.password && !demoCredentialsMatch(email, password, aliasEmail)) {
       nextErrors.email = 'Используйте тестовую почту или почту, указанную при демо-регистрации'
     }
 
@@ -73,6 +82,30 @@ function AuthPage({ mode }: AuthPageProps) {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
       setNotice('')
+      return
+    }
+
+    if (apiMode) {
+      submitting.current = true
+      setPending(true)
+      setNotice('')
+      try {
+        const credentials = { email: email.trim(), password }
+        if (isRegister) await registerUser({ ...credentials, userName: name.trim() })
+        else await loginUser(credentials)
+        const user = await getCurrentUser()
+        dispatch(setApiSession(user))
+        navigate('/profile', { replace: true })
+      } catch (error) {
+        const status = error instanceof ApiError ? error.status : 0
+        setNotice(status === 409 ? 'Такое имя или почта уже используются.'
+          : status === 400 || status === 401 || status === 404
+            ? (isRegister ? 'Не удалось зарегистрироваться. Проверьте данные.' : 'Не удалось войти. Проверьте почту и пароль.')
+            : 'Не удалось подтвердить сессию. Проверьте работу сервера и попробуйте обновить страницу.')
+      } finally {
+        submitting.current = false
+        setPending(false)
+      }
       return
     }
 
@@ -103,7 +136,7 @@ function AuthPage({ mode }: AuthPageProps) {
           </h2>
 
           <form onSubmit={handleSubmit} noValidate aria-describedby={`${formId}-demo-note`}>
-            <p className="auth-visually-hidden" id={`${formId}-demo-note`}>Демо-режим. Не вводите реальные пароли или личные данные. Тестовая почта: {DEMO_EMAIL}. Пароль: {DEMO_PASSWORD}.</p>
+            <p className={apiMode ? "auth-field__hint" : "auth-visually-hidden"} id={`${formId}-demo-note`}>{apiMode ? "Локальный API. Используйте только тестовые данные." : `Демо-режим. Не вводите реальные пароли или личные данные. Тестовая почта: ${DEMO_EMAIL}. Пароль: ${DEMO_PASSWORD}.`}</p>
             <div className="auth-card__fields">
               {isRegister && (
                 <div className="auth-field">
@@ -147,8 +180,8 @@ function AuthPage({ mode }: AuthPageProps) {
                     id={`${formId}-password`}
                     type={showPassword ? 'text' : 'password'}
                     name="password"
-                    autoComplete="off"
-                    title="Демонстрационная форма. Не вводите реальный пароль."
+                    autoComplete={apiMode ? (isRegister ? "new-password" : "current-password") : "off"}
+                    title="Используйте только тестовый пароль."
                     placeholder={isRegister ? 'Придумайте пароль' : 'Введите пароль'}
                     value={password}
                     onChange={(event) => updateField('password', event.target.value)}
@@ -192,13 +225,13 @@ function AuthPage({ mode }: AuthPageProps) {
             ) : (
               <div className="auth-card__options">
                 <label className="auth-checkbox">
-                  <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} />
-                  <span>Запомнить меня</span>
+                  <input type="checkbox" disabled={apiMode} checked={apiMode || rememberMe} onChange={(event) => setRememberMe(event.target.checked)} />
+                  <span>{apiMode ? "Сессия сохраняется сервером" : "Запомнить меня"}</span>
                 </label>
                 <button
                   type="button"
                   className="auth-card__forgot"
-                  onClick={() => setNotice('Восстановление пароля станет доступно после подключения API.')}
+                  onClick={() => setNotice('Восстановление пароля пока не поддерживается.')}
                 >
                   Забыли пароль?
                 </button>
@@ -208,8 +241,8 @@ function AuthPage({ mode }: AuthPageProps) {
             {notice && <p className="auth-card__notice" role="status">{notice}</p>}
 
             <div className="auth-card__actions">
-              <button type="submit" className="auth-card__submit">
-                {isRegister ? 'Зарегистрироваться' : 'Войти'}
+              <button type="submit" disabled={pending} className="auth-card__submit">
+                {pending ? 'Подождите…' : isRegister ? 'Зарегистрироваться' : 'Войти'}
               </button>
               <Link className="auth-card__switch" to={isRegister ? '/login' : '/register'} state={location.state}>
                 {isRegister ? 'Войти' : 'Зарегистрироваться'}

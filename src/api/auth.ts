@@ -14,13 +14,13 @@ function readUser(value: unknown): ApiUser {
   if (
     !value || typeof value !== 'object' ||
     !('id' in value) || typeof value.id !== 'string' ||
-    !('userName' in value) || typeof value.userName !== 'string' ||
+    !('name' in value) || typeof value.name !== 'string' ||
     !('email' in value) || typeof value.email !== 'string' ||
-    !('createdAt' in value) || typeof value.createdAt !== 'string'
+    !('registrationDateTime' in value) || typeof value.registrationDateTime !== 'string'
   ) {
     throw new Error('Неожиданный формат ответа пользователя')
   }
-  return { id: value.id, userName: value.userName, email: value.email, createdAt: value.createdAt }
+  return { id: value.id, userName: value.name, email: value.email, createdAt: value.registrationDateTime }
 }
 
 export async function registerUser(data: RegisterRequest): Promise<ApiUser> {

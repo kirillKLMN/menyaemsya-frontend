@@ -3,6 +3,7 @@ import favoritesReducer, { FAVORITES_STORAGE_KEY, removeFavorite } from '../feat
 import lotsReducer, { removeLot } from '../features/lots/lotsSlice'
 import themeReducer, { THEME_STORAGE_KEY } from '../features/theme/themeSlice'
 
+import { apiMode } from '../api/mode'
 import authReducer from '../features/auth/authSlice'
 import { DEMO_ALIAS_KEY, saveDemoSession } from '../features/auth/demoSession'
 import profileReducer from '../features/profile/profileSlice'
@@ -42,9 +43,9 @@ store.subscribe(() => {
   const { favorites, theme, offers, auth, profile } = store.getState()
   if (auth !== previousAuth) {
     previousAuth = auth
-    saveDemoSession(auth)
+    if (!apiMode) saveDemoSession(auth)
   }
-  if (profile !== previousProfile) {
+  if (!apiMode && profile !== previousProfile) {
     previousProfile = profile
     try { localStorage.setItem(DEMO_ALIAS_KEY, JSON.stringify(profile)) } catch { /* session-only fallback */ }
   }
