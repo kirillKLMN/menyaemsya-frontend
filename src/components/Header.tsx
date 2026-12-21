@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, useNavigate } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import menuIcon from '../assets/figma/menu-icon.svg'
-import { useAppDispatch, useAppSelector } from '../app/hooks'
-import { signOut } from '../features/auth/authSlice'
+import { useAppSelector } from '../app/hooks'
 import { getInitials } from '../features/profile/profileSlice'
 import { ThemeSwitch } from './ThemeSwitch'
 import './Header.css'
 
 function Header() {
   const showDemoCatalogUser = useAppSelector(state => state.auth.signedIn)
-  const dispatch = useAppDispatch()
-  const navigate = useNavigate()
   const profileName = useAppSelector((state) => state.profile.name)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
@@ -69,7 +66,7 @@ function Header() {
           <nav id="site-header-navigation" className="site-header__navigation" aria-label="Навигация по сайту">
             <ul className="site-header__links">
               <li>
-                <Link to="/catalog" onClick={closeMenu}>
+                <NavLink to="/catalog" onClick={closeMenu}>
                   <svg className="site-header__nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
                     <path d="M3 6h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -79,25 +76,29 @@ function Header() {
                   <svg className="site-header__nav-chevron" viewBox="0 0 7 12" fill="none" aria-hidden="true">
                     <path d="m1.4 1.5 4.2 4.5-4.2 4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                </Link>
+                </NavLink>
               </li>
               <li>
-                <Link to="/#how-it-works" onClick={closeMenu}>
+                <NavLink to="/favorites" onClick={closeMenu}>
                   <svg className="site-header__nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.8" />
-                    <path d="M12 8v4M12 16h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
                   </svg>
-                  Как это работает
+                  Избранное
                   <svg className="site-header__nav-chevron" viewBox="0 0 7 12" fill="none" aria-hidden="true">
                     <path d="m1.4 1.5 4.2 4.5-4.2 4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                </Link>
+                </NavLink>
               </li>
             </ul>
           </nav>
 
-          {showDemoCatalogUser && <Link className="site-header__mobile-profile" to="/profile" onClick={closeMenu}>Личный кабинет</Link>}
-          {showDemoCatalogUser && <button className="site-header__mobile-profile site-header__logout" type="button" onClick={() => { closeMenu(); dispatch(signOut()); navigate('/', { replace: true }) }}>Выйти</button>}
+          <div className="site-header__mobile-theme"><span>Сменить тему</span><ThemeSwitch /></div>
+          {showDemoCatalogUser && (
+            <Link className="site-header__mobile-account" to="/profile" onClick={closeMenu}>
+              <span className="site-header__demo-avatar" aria-hidden="true">{getInitials(profileName)}</span>
+              <span>{profileName.trim().split(/\s+/)[0]}</span>
+            </Link>
+          )}
           {!showDemoCatalogUser && <nav className="site-header__account-navigation" aria-label="Учётная запись">
             <ul className="site-header__account-links">
               <li><Link className="site-header__login" to="/login" onClick={closeMenu}>Войти</Link></li>
@@ -107,7 +108,7 @@ function Header() {
         </div>
 
         {showDemoCatalogUser && (
-          <Link className="site-header__demo-user" to="/profile" onClick={closeMenu} title="Демонстрационный личный кабинет">
+          <Link className="site-header__demo-user" to="/profile" onClick={closeMenu} title="Личный кабинет">
             <span className="site-header__demo-avatar" aria-hidden="true">{getInitials(profileName)}</span>
             <span>{profileName.trim().split(/\s+/)[0]}</span>
           </Link>
