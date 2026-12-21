@@ -83,8 +83,8 @@ function CatalogPage({ apiData }: { apiData?: ApiData }) {
     desiredExchange: lot.desiredExchange || 'Не указан',
     category: lot.categoryId, type: lot.type === 0 ? 'product' as const : 'service' as const,
     estimatedPrice: lot.estimatedValue, city: '', publishedAt: lotDate(lot),
-    sortDate: lot.publishedAt ?? lot.createdAt, imageUrls: [] as string[],
-    condition: undefined, hasPhoto: false, acceptsExtraPayment: false,
+    sortDate: lot.publishedAt ?? lot.createdAt, imageUrls: lot.imageUrls ?? [],
+    condition: undefined, hasPhoto: Boolean(lot.imageUrls?.length), acceptsExtraPayment: false,
     offerOnly: false, embeddedImageDecorations: false,
   })) : demoLots.map(lot => ({ ...lot, sortDate: '' })), [apiData, demoLots])
   const [isFilterOpen, setIsFilterOpen] = useState(false)

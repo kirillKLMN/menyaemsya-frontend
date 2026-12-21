@@ -34,7 +34,7 @@ export function ApiProfilePage() {
         {result.status === 'loading' && <p role="status">Загрузка лотов…</p>}
         {result.status === 'error' && <p role="alert">Не удалось загрузить лоты. Обновите страницу.</p>}
         {result.status === 'ready' && (result.data.length === 0 ? <p>У вас пока нет лотов.</p> : <ul className="profile-lots__list">{result.data.map(lot => <li key={lot.id} className="profile-lot">
-          <div className="profile-lot__info"><div className="profile-lot__text"><h3><Link to={`/lots/${lot.id}`}>{lot.title}</Link></h3><p>Хочу: {lot.desiredExchange || 'Не указан'}</p><p>{lotStatus(lot)}</p></div></div>
+          <div className="profile-lot__info">{lot.imageUrls?.[0] && <img className="profile-lot__photo" src={lot.imageUrls[0]} alt="" />}<div className="profile-lot__text"><h3><Link to={`/lots/${lot.id}`}>{lot.title}</Link></h3><p>Хочу: {lot.desiredExchange || 'Не указан'}</p><p>{lotStatus(lot)}</p></div></div>
           <div className="profile-lot__price">{lot.estimatedValue === null ? 'Не указана' : `~${lot.estimatedValue.toLocaleString('ru-RU')} ₽`}</div>
           <Link to={`/lots/${lot.id}/edit`}>Изменить</Link>
         </li>)}</ul>)}

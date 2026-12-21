@@ -1,10 +1,12 @@
-import type { Lot } from '../types/lot'
+import type { ComponentProps } from 'react'
+import { getLots } from '../api/lots'
+import { useResource } from '../api/useResource'
 import { Link } from 'react-router'
 import { LotCard } from './LotCard'
 import './FreshLots.css'
 
 type FreshLotsProps = {
-  lots: Lot[]
+  lots: ComponentProps<typeof LotCard>['lot'][]
 }
 
 function FreshLots({ lots }: FreshLotsProps) {
@@ -39,4 +41,12 @@ function FreshLots({ lots }: FreshLotsProps) {
   )
 }
 
+export function ApiFreshLots() {
+  const result = useResource(getLots)
+  if (result.status !== 'ready' || !result.data.length) return null
+  return <FreshLots lots={result.data.slice().sort((a,b) => (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt)).slice(0,3).map(lot => ({
+    id: lot.id, title: lot.title, description: lot.description, type: lot.type === 0 ? 'product' : 'service',
+    imageUrls: lot.imageUrls ?? [], estimatedPrice: lot.estimatedValue, desiredExchange: lot.desiredExchange
+  }))} />
+}
 export { FreshLots }

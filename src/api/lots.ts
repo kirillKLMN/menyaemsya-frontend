@@ -1,4 +1,5 @@
 import { apiRequest } from './client.ts'
+import { getImages } from './images.ts'
 
 export type ApiLot = {
   id: string
@@ -12,6 +13,7 @@ export type ApiLot = {
   publishedAt: string | null
   ownerId: string
   categoryId: string
+  imageUrls?: string[]
 }
 export type LotInput = {
   title: string
@@ -52,11 +54,18 @@ function readLots(value: unknown): ApiLot[] {
   if (Array.isArray(list)) return list.map(readLot)
   throw new Error('Некорректный формат списка лотов')
 }
+export async function withImages(lots: ApiLot[], signal?: AbortSignal): Promise<ApiLot[]> {
+  return Promise.all(lots.map(async lot => {
+    try { return { ...lot, imageUrls: (await getImages(lot.id, signal)).map(image => image.url) } }
+    catch { return { ...lot, imageUrls: [] } }
+  }))
+}
 export async function getLots(signal?: AbortSignal) {
-  return readLots(await apiRequest('/api/lots?SortByFieldName=CreatedAt', { signal })).filter(lot => lot.status === 1)
+  const lots = readLots(await apiRequest('/api/lots?SortByFieldName=CreatedAt', { signal })).filter(lot => lot.status === 1)
+  return withImages(lots, signal)
 }
 export async function getMyLots(signal?: AbortSignal) {
-  return readLots(await apiRequest('/api/users/me/lots', { signal }))
+  return withImages(readLots(await apiRequest('/api/users/me/lots', { signal })), signal)
 }
 export async function getLot(id: string, signal?: AbortSignal) {
   return readLot(await apiRequest(`/api/lots/${encodeURIComponent(id)}`, { signal }))

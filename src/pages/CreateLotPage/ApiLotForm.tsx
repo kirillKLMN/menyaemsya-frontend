@@ -1,10 +1,12 @@
-import { useCallback, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { getCategories } from '../../api/categories'
 import type { ApiCategory } from '../../api/categories'
 import { createLot, deleteLot, editLot, getLot, publishLot } from '../../api/lots'
 import type { ApiLot, LotInput } from '../../api/lots'
+import { getImages, uploadImage, deleteImage } from '../../api/images'
+import type { ApiImage } from '../../api/images'
 import { useResource } from '../../api/useResource'
 import { useAppSelector } from '../../app/hooks'
 import './CreateLotPage.css'
@@ -16,16 +18,17 @@ export function ApiLotForm({ editing = false }: { editing?: boolean }) {
 function FormLoader({ id }: { id?: string }) {
   const user = useAppSelector(state => state.auth.user)
   const load = useCallback(async (signal: AbortSignal) => {
-    const [categories, lot] = await Promise.all([getCategories(signal), id ? getLot(id, signal) : Promise.resolve(undefined)])
-    return { categories, lot }
+    const [categories, lot, images] = await Promise.all([getCategories(signal), id ? getLot(id, signal) : Promise.resolve(undefined), id ? getImages(id, signal) : Promise.resolve([])])
+    return { categories, lot, images }
   }, [id])
   const result = useResource(load)
   if (result.status !== 'ready') return <main className="create-lot-page"><div className="create-lot-page__container"><p role="status">{result.status === 'loading' ? 'Загрузка формы…' : 'Не удалось загрузить форму.'}</p><Link to="/profile">В личный кабинет</Link></div></main>
-  const { categories, lot } = result.data
+  const { categories, lot, images } = result.data
   if (lot && lot.ownerId !== user?.id) return <main className="create-lot-page"><div className="create-lot-page__container"><p>Редактировать можно только свои лоты.</p><Link to="/profile">В личный кабинет</Link></div></main>
-  return <LotForm categories={categories} lot={lot} />
+  return <LotForm categories={categories} lot={lot} images={images} />
 }
-function LotForm({ categories, lot }: { categories: ApiCategory[]; lot?: ApiLot }) {
+type PendingPhoto = { id: string; url: string; file: File }
+function LotForm({ categories, lot, images }: { categories: ApiCategory[]; lot?: ApiLot; images: ApiImage[] }) {
   const formId = useId()
   const navigate = useNavigate()
   const [title, setTitle] = useState(lot?.title ?? '')
@@ -39,6 +42,40 @@ function LotForm({ categories, lot }: { categories: ApiCategory[]; lot?: ApiLot 
   const busyRef = useRef(false)
   const savedId = useRef<string | undefined>(lot?.id)
   const [saved, setSaved] = useState(Boolean(lot))
+  const [serverPhotos, setServerPhotos] = useState(images)
+  const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([])
+  const [removed, setRemoved] = useState<string[]>([])
+  const [photoError, setPhotoError] = useState('')
+  const photoInput = useRef<HTMLInputElement>(null)
+  const objectUrls = useRef(new Set<string>())
+  useEffect(() => {
+    const urls = objectUrls.current
+    return () => { urls.forEach(url => URL.revokeObjectURL(url)); urls.clear() }
+  }, [])
+  const photos = [...serverPhotos.filter(photo => !removed.includes(photo.id)), ...pendingPhotos]
+  function addPhotos(files: FileList | File[]) {
+    const next: PendingPhoto[] = []
+    let error = ''
+    for (const file of Array.from(files)) {
+      if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        error = 'Выберите JPG или PNG размером до 10 МБ.'; continue
+      }
+      if (photos.length + next.length >= 4) { error = 'Можно добавить не более четырёх фотографий.'; break }
+      const url = URL.createObjectURL(file)
+      objectUrls.current.add(url)
+      next.push({ id: crypto.randomUUID(), file, url })
+    }
+    setPendingPhotos(current => [...current, ...next])
+    setPhotoError(error)
+  }
+  function removePhoto(id: string) {
+    const photo = pendingPhotos.find(item => item.id === id)
+    if (photo) {
+      URL.revokeObjectURL(photo.url)
+      objectUrls.current.delete(photo.url)
+      setPendingPhotos(current => current.filter(item => item.id !== id))
+    } else setRemoved(current => [...current, id])
+  }
   const canPublish = lot?.status !== 1 && lot?.status !== 3
   async function save(publish: boolean) {
     if (busyRef.current) return
@@ -55,9 +92,26 @@ function LotForm({ categories, lot }: { categories: ApiCategory[]; lot?: ApiLot 
         savedId.current = created.id
         setSaved(true)
       }
-      if (publish && savedId.current) await publishLot(savedId.current)
+      if (savedId.current) {
+        for (const id of removed) {
+          await deleteImage(id)
+          setRemoved(current => current.filter(value => value !== id))
+          setServerPhotos(current => current.filter(photo => photo.id !== id))
+        }
+        for (const photo of pendingPhotos) {
+          await uploadImage(savedId.current, photo.file)
+          setPendingPhotos(current => current.filter(item => item.id !== photo.id))
+          URL.revokeObjectURL(photo.url)
+          objectUrls.current.delete(photo.url)
+        }
+        setServerPhotos(await getImages(savedId.current))
+        if (publish) await publishLot(savedId.current)
+      }
       navigate('/profile')
     } catch {
+      if (savedId.current) {
+        try { setServerPhotos(await getImages(savedId.current)) } catch { /* keep previous list */ }
+      }
       setNotice(savedId.current ? 'Не удалось завершить действие. Лот мог сохраниться — проверьте личный кабинет или повторите попытку.' : 'Не удалось сохранить лот. Проверьте сервер.')
     } finally { busyRef.current = false; setBusy(false) }
   }
@@ -87,10 +141,30 @@ function LotForm({ categories, lot }: { categories: ApiCategory[]; lot?: ApiLot 
         <div className="create-lot-page__field-group"><label className="create-lot-page__label" htmlFor={formId+'-title'}>Название лота</label><input id={formId+'-title'} required maxLength={120} value={title} onChange={e => setTitle(e.target.value)} disabled={busy}/></div>
         <div className="create-lot-page__field-group"><label className="create-lot-page__label" htmlFor={formId+'-desc'}>Описание</label><textarea id={formId+'-desc'} required rows={5} maxLength={1000} value={description} onChange={e => setDescription(e.target.value)} disabled={busy}/></div>
       </section>
+      <section className="create-lot-page__card create-lot-page__photos-card">
+        <h2>Фотографии</h2>
+        <p className="create-lot-page__section-note">До 4 фото, JPG или PNG до 10 МБ. Первая фотография станет главной.</p>
+        <input ref={photoInput} type="file" accept="image/jpeg,image/png" multiple className="create-lot-page__hidden-input" disabled={busy} onChange={event => {
+          if (event.target.files) addPhotos(event.target.files)
+          event.target.value = ''
+        }} />
+        <div className="create-lot-page__dropzone" onDragOver={event => event.preventDefault()} onDrop={event => {
+          event.preventDefault()
+          if (!busy) addPhotos(event.dataTransfer.files)
+        }}>
+          <strong>Перетащите фотографии сюда</strong><button type="button" disabled={busy || photos.length >= 4} onClick={() => photoInput.current?.click()}>Выбрать файлы</button>
+        </div>
+        {photoError && <p role="alert">{photoError}</p>}
+        <div className="create-lot-page__photo-slots">
+          {Array.from({ length: 4 }, (_, i) => <div className="create-lot-page__photo-slot" key={photos[i]?.id ?? i}>
+            {photos[i] && <><img src={photos[i].url} alt={`Фото лота ${i + 1}`} /><button type="button" disabled={busy} aria-label="Удалить фото" onClick={() => removePhoto(photos[i].id)}>×</button></>}
+          </div>)}
+        </div>
+      </section>
       <section className="create-lot-page__card"><h2>Стоимость и обмен</h2>
         <div className="create-lot-page__field-group"><label className="create-lot-page__label" htmlFor={formId+'-price'}>Ориентировочная стоимость, ₽</label><input id={formId+'-price'} type="number" min="0" value={price} onChange={e => setPrice(e.target.value)} disabled={busy}/></div>
         <div className="create-lot-page__field-group"><label className="create-lot-page__label" htmlFor={formId+'-wanted'}>Желаемый обмен</label><input id={formId+'-wanted'} value={wanted} onChange={e => setWanted(e.target.value)} disabled={busy}/></div>
-        <p className="create-lot-page__section-note">Фото, характеристики, местоположение и ИИ-оценка пока не подключены.</p>
+        <p className="create-lot-page__section-note">Характеристики, местоположение и ИИ-оценка пока не подключены.</p>
       </section>
       {notice && <p className="create-lot-page__notice" role="status">{notice}</p>}
       <div className="create-lot-page__actions"><Link to="/profile" className="create-lot-page__cancel">Отмена</Link>

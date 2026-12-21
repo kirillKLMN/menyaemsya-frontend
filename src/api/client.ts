@@ -1,6 +1,7 @@
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   json?: unknown
+  form?: FormData
   signal?: AbortSignal
 }
 
@@ -22,7 +23,7 @@ export async function apiRequest(path: `/api/${string}`, options: RequestOptions
   const response = await fetch(path, {
     method: options.method ?? 'GET',
     headers,
-    body: options.json === undefined ? undefined : JSON.stringify(options.json),
+    body: options.form ?? (options.json === undefined ? undefined : JSON.stringify(options.json)),
     credentials: 'same-origin',
     signal: options.signal,
     redirect: 'error',

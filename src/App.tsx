@@ -9,7 +9,7 @@ import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
 import { Benefits } from './components/Benefits'
 import { PopularCategories } from './components/PopularCategories'
-import { FreshLots } from './components/FreshLots'
+import { FreshLots, ApiFreshLots } from './components/FreshLots'
 import { RequireDemoAuth } from './features/auth/RequireDemoAuth'
 import { useAppDispatch, useAppSelector } from './app/hooks'
 import { PreviewPage } from './pages/DemoPages'
@@ -94,7 +94,7 @@ function App() {
             <HowItWorks />
             <Benefits />
             <PopularCategories />
-            {!apiMode && <FreshLots lots={lots.slice(0, 3)} />}
+            {apiMode ? <ApiFreshLots /> : <FreshLots lots={lots.slice(0, 3)} />}
             <CallToAction />
           </main>
         } />
