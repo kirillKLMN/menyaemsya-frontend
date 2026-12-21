@@ -47,8 +47,7 @@
   text-decoration: none;
 }
 
-.lot-details-page__breadcrumbs a:hover,
-.lot-details-page__meta a:hover {
+.lot-details-page__breadcrumbs a:hover {
   color: var(--color-primary);
   text-decoration: underline;
 }
@@ -172,7 +171,7 @@
 }
 
 .lot-details-page__listing-card {
-  min-height: 582px;
+  min-height: 522px;
   padding: 40px 30px;
 }
 
@@ -184,12 +183,6 @@
   color: var(--color-muted);
   font-size: 12px;
   line-height: 15px;
-}
-
-.lot-details-page__meta a {
-  color: var(--color-primary);
-  text-decoration: none;
-  white-space: nowrap;
 }
 
 .lot-details-page__listing-card h1 {
@@ -261,7 +254,6 @@
 }
 
 .lot-details-page__offer,
-.lot-details-page__message,
 .lot-details-page__favorite {
   display: flex;
   min-height: 54px;
@@ -282,15 +274,6 @@
 
 .lot-details-page__offer:hover {
   background: #234dd9;
-}
-
-.lot-details-page__message {
-  background: var(--color-surface);
-  color: var(--color-primary);
-}
-
-.lot-details-page__message:hover {
-  background: var(--color-background);
 }
 
 .lot-details-page__favorite {
@@ -558,7 +541,7 @@
   }
 }
 
-/* A safe provisional layout until the designer supplies a mobile Figma frame. */
+/* Responsive layout. */
 @media (max-width: 800px) {
   .lot-details-page {
     min-height: 0;
@@ -642,4 +625,84 @@
   }
 }
 
-.lot-details-page__message:disabled { opacity: .7; cursor: not-allowed; }
+/* Mobile detail layouts from the current Figma frames. */
+.lot-details-page__mobile-back,
+.lot-details-page__characteristics-toggle { display: none; }
+
+@media (max-width: 800px) {
+  .lot-details-page__breadcrumbs { display: none; }
+  .lot-details-page__mobile-back {
+    display: inline-flex;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 16px;
+    text-decoration: none;
+  }
+  .lot-details-page__top-grid { margin-top: 16px; }
+  .lot-details-page__main-image { aspect-ratio: 372 / 300; border-radius: 12px; }
+  .lot-details-page__type-badge {
+    top: 10px; left: 10px; min-height: 22px;
+    padding: 3px 9px; border-radius: 6px; font-size: 12px; line-height: 16px;
+  }
+  .lot-details-page__image-counter {
+    right: 10px; bottom: 10px; min-width: 36px;
+    padding: 4px 6px; font-size: 12px; line-height: 16px;
+  }
+  .lot-details-page__thumbnails { margin-top: 8px; gap: 8px; }
+  .lot-details-page__thumbnail { aspect-ratio: 86 / 64; border-radius: 12px; }
+  .lot-details-page__right-column { gap: 20px; }
+  .lot-details-page__listing-card,
+  .lot-details-page__description-card,
+  .lot-details-page__characteristics { padding: 20px; }
+  .lot-details-page__listing-card h1 {
+    margin: 18px 0 16px; font-size: 24px; line-height: 26px;
+  }
+  .lot-details-page__price-block { gap: 7px; }
+  .lot-details-page__price-block > span { font-size: 12px; line-height: 16px; }
+  .lot-details-page__price-block strong { font-size: 24px; line-height: 28px; }
+  .lot-details-page__wanted { min-height: 106px; margin-top: 16px; }
+  .lot-details-page__wanted strong { font-size: 20px; line-height: 24px; }
+  .lot-details-page__wanted p, .lot-details-page__wanted > span { font-size: 12px; line-height: 16px; }
+  .lot-details-page__actions { margin-top: 18px; }
+  .lot-details-page__offer-row { grid-template-columns: minmax(0, 205px) 54px; justify-content: space-between; gap: 12px; }
+  .lot-details-page__offer { font-size: 15px; padding-inline: 8px; }
+  .lot-details-page__seller-card { min-height: 102px; padding: 20px; gap: 24px; }
+  .lot-details-page__seller-avatar { width: 58px; height: 58px; flex-basis: 58px; font-size: 18px; }
+  .lot-details-page__seller-card h2 { font-size: 18px; line-height: 22px; }
+  .lot-details-page__seller-card p { gap: 5px; font-size: 14px; line-height: 18px; flex-wrap: wrap; }
+  .lot-details-page__description-grid h2,
+  .lot-details-page__related h2 { font-size: 24px; line-height: 28px; }
+  .lot-details-page__description-card p { font-size: 16px; line-height: 20px; }
+  .lot-details-page__characteristics h2 { margin: 0; }
+  .lot-details-page__characteristics-desktop-title { display: none; }
+  .lot-details-page__characteristics-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 0; border: 0; background: transparent;
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .lot-details-page__characteristics-toggle svg { width: 24px; height: 24px; flex: 0 0 24px; }
+  .lot-details-page__characteristics-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .lot-details-page__characteristics dl:not(.is-expanded) { display: none; }
+  .lot-details-page__characteristics dl.is-expanded { margin-top: 20px; }
+  .lot-details-page__characteristics dl > div { font-size: 14px; min-height: 46px; }
+  .lot-details-page__related { margin-top: 40px; }
+  .lot-details-page__related h2 { margin-bottom: 20px; }
+  .lot-details-page__related-grid {
+    display: grid; grid-auto-flow: column;
+    grid-template-columns: none; grid-auto-columns: min(166px, 46vw);
+    gap: 10px; margin-right: -20px; padding-right: 20px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scrollbar-width: none;
+  }
+  .lot-details-page__related-grid::-webkit-scrollbar { display: none; }
+  .lot-details-page .lot-card--catalog {
+    height: auto; min-height: 188px; padding: 0;
+    gap: 8px; overflow: hidden; scroll-snap-align: start;
+  }
+  .lot-details-page .lot-card--catalog .lot-card__image-wrapper { height: 106px; border-radius: 0; }
+  .lot-details-page .lot-card--catalog .lot-card__content { gap: 6px; padding: 0 7px 12px; }
+  .lot-details-page .lot-card--catalog .lot-card__title { font-size: 14px; line-height: 17px; }
+  .lot-details-page .lot-card--catalog .lot-card__price { font-size: 16px; line-height: 20px; }
+  .lot-details-page .lot-card__type { bottom: 7px; left: 7px; font-size: 10px; padding: 3px 6px; }
+  .lot-details-page .lot-card__favorite { top: 6px; right: 6px; width: 24px; height: 24px; padding: 4px; border-radius: 7px; }
+}

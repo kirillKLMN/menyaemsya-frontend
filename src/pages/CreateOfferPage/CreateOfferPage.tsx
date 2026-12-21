@@ -54,8 +54,7 @@ function OfferForm({ other, ownLots, initialOwnId }: { other: CatalogLot; ownLot
               <span><strong>{lot.title}</strong><small>{price(lot.estimatedPrice)}</small></span>
             </label>)}
           </fieldset>
-          <small>Доступны только опубликованные лоты</small>
-          {!ownLots.length && <Link className="offer-link" to="/lots/new">Создать лот</Link>}
+          <Link className="offer-link create-offer__new-lot" to="/lots/new">+ Создать новый лот</Link>
         </section>
       </div>
       <section className="exchange-detail__info"><h2>Информация об обмене</h2><div className="exchange-detail__panel">

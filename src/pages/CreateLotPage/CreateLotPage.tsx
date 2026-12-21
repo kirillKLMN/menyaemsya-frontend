@@ -193,7 +193,7 @@ function CreateLotPage() {
                 <label className="create-lot-page__label" htmlFor={`${formId}-description`}>Описание</label>
                 <span>{draft.description.length} / 1000</span>
               </div>
-              <textarea id={`${formId}-description`} rows={5} value={draft.description} maxLength={1000} placeholder="Расскажите о состоянии, комплектации и условиях обмена" onChange={(event) => update('description', event.target.value)} aria-invalid={Boolean(errors.description)} />
+              <textarea id={`${formId}-description`} rows={5} value={draft.description} maxLength={1000} placeholder="Расскажите о состоянии, сроке использования, комплектации и условиях обмена" onChange={(event) => update('description', event.target.value)} aria-invalid={Boolean(errors.description)} />
               {errors.description && <p className="create-lot-page__error" role="alert">{errors.description}</p>}
             </div>
 

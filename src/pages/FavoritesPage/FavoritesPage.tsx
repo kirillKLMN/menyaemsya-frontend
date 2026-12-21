@@ -88,7 +88,7 @@ function FavoritesPage() {
             <Link to="/">Главная</Link><span aria-hidden="true">/</span><span>Избранное</span>
           </nav>
           <h1>Избранное</h1>
-          <p className="catalog-page__subtitle">Сохранённые лоты, к которым можно вернуться позже.</p>
+          <p className="catalog-page__subtitle">Сохранённые лоты, к которым можно вернуться позже</p>
           <div className="catalog-page__search-row">
             <form className="catalog-page__search" role="search" onSubmit={handleSearch}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.9" stroke="currentColor" strokeWidth="1.8" /><path d="m16 16 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>

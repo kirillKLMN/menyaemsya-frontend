@@ -6,8 +6,6 @@ import { useAppSelector } from '../../app/hooks'
 import { CatalogFilters } from './CatalogFilters'
 import { defaultCatalogFilters } from './catalogFilterState'
 import type { CatalogFilterState } from './catalogFilterState'
-import mapBannerDesktop from '../../assets/catalog/map-banner-desktop.png'
-import mapBannerMobile from '../../assets/catalog/map-banner-mobile.png'
 import './CatalogPage.css'
 
 const PAGE_SIZE = 6
@@ -280,16 +278,6 @@ function CatalogPage() {
         </div>
       </section>
 
-      <section className="catalog-page__map-cta" aria-labelledby="catalog-map-title">
-        <picture>
-          <source media="(max-width: 800px)" srcSet={mapBannerMobile} />
-          <img src={mapBannerDesktop} alt="Карта ближайших объявлений" />
-        </picture>
-        <div className="catalog-page__map-content">
-          <h2 id="catalog-map-title">Посмотрите ближайшие объявления</h2>
-          <Link to="/map">Посмотреть карту</Link>
-        </div>
-      </section>
 
       {isFilterOpen && (
         <div className="catalog-page__filter-backdrop" onClick={() => setIsFilterOpen(false)}>
