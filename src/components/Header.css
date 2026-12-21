@@ -308,3 +308,24 @@
 .site-header__demo-user { min-width: 0; }
 .site-header__demo-user > span:last-child { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site-header__demo-avatar { flex-shrink: 0; }
+
+/* Updated navigation in desktop and mobile Figma designs. */
+.site-header__navigation a[aria-current="page"] { color: var(--color-primary); }
+.site-header__mobile-theme,
+.site-header__mobile-account { display: none; }
+@media (max-width: 800px) {
+  .site-header__theme { display: none; }
+  .site-header__menu-toggle { margin-left: auto; }
+  .site-header__menu-content { padding: 14px 20px 20px; }
+  .site-header__menu-content.is-open { gap: 30px; }
+  .site-header__mobile-theme { display: flex; align-items: center; justify-content: space-between; color: var(--color-heading); font-size: 20px; }
+  .site-header__mobile-account { display: flex; align-items: center; gap: 10px; color: var(--color-heading); font: 500 18px var(--font-heading); text-decoration: none; }
+  .site-header__mobile-theme .theme-switch { width: 83px; height: 40px; padding: 1px 2px; }
+  .site-header__mobile-theme .theme-switch__thumb { left: 2px; width: 38px; height: 38px; }
+  .site-header__mobile-theme .theme-switch[aria-checked="true"] .theme-switch__thumb { transform: translateX(42px); }
+  .site-header__mobile-theme .theme-switch__sun,
+  .site-header__mobile-theme .theme-switch__moon { width: 27px; height: 27px; }
+  :root[data-theme="dark"] .site-header { background: #111624; }
+  :root[data-theme="dark"] .site-header--open,
+  :root[data-theme="dark"] .site-header__menu-content { background: var(--color-surface); }
+}

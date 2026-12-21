@@ -1,0 +1,34 @@
+.favorites-page { padding-bottom: 0; flex: 1; }
+.favorites-app { min-height: 100vh; display: flex; flex-direction: column; }
+.favorites-page .catalog-page__hero { min-height: 330px; }
+.favorites-page .catalog-page__search-row { grid-template-columns: minmax(0, 1fr) 258px; gap: 30px; margin-top: 18px; }
+.favorites-page__desktop-sort { display: flex; align-items: center; }
+.favorites-page .catalog-page__categories { margin-top: 18px; }
+.favorites-page__body { padding-top: 30px; padding-bottom: 80px; }
+.favorites-page__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; }
+.favorites-page .lot-card--catalog { height: auto; min-height: 362px; }
+.favorites-page .lot-card__favorite.is-active { color: var(--color-brand-fill); }
+.favorites-page .catalog-page__pagination { position: relative; justify-content: center; margin-top: 24px; }
+.favorites-page .catalog-page__pagination p { position: absolute; left: 0; }
+.favorites-page__mobile-sort { display: none; }
+.favorites-page__empty-link { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 12px; background: var(--color-brand-fill); color: var(--color-on-brand); text-decoration: none; }
+.favorites-app .site-footer__container { min-height: 160px; align-items: center; padding-bottom: 40px; }
+@media (min-width: 801px) and (max-width: 1100px) {
+  .favorites-page__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .favorites-page .catalog-page__pagination p { position: static; }
+  .favorites-page .catalog-page__pagination { justify-content: space-between; }
+}
+@media (max-width: 800px) {
+  .favorites-page .catalog-page__hero { min-height: 270px; padding: 20px 0; background: linear-gradient(90deg, var(--color-banner-lilac), var(--color-banner-blue)); }
+  :root[data-theme="dark"] .favorites-page .catalog-page__hero { background: linear-gradient(90deg, rgba(103,0,205,.49), rgba(0,34,127,.49)); }
+  .favorites-page .catalog-page__search-row { grid-template-columns: minmax(0, 1fr); margin-top: 13px; }
+  .favorites-page .catalog-page__categories { margin-top: 13px; }
+  .favorites-page__desktop-sort { display: none; }
+  .favorites-page__body { padding-top: 20px; padding-bottom: 36px; }
+  .favorites-page__mobile-sort { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .favorites-page__mobile-sort p { margin: 0; color: var(--color-muted); font-size: 14px; }
+  .favorites-page__grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .favorites-page .lot-card--catalog { min-height: 337px; }
+  .favorites-page .catalog-page__pagination { margin-top: 10px; }
+  .favorites-app .site-footer__container { align-items: flex-start; padding-bottom: 0; }
+}

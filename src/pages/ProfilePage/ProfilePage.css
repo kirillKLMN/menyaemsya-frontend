@@ -116,8 +116,8 @@
   .profile-lot__draft-label { font-size: 16px; line-height: 18px; }
   .profile-lot__price { justify-self: start; font-size: 20px; line-height: 24px; }
   .profile-lot__actions { gap: 14px; }
-  .profile-match-banner { margin: 17px -20px 0; border-radius: 0; flex-direction: column; text-align: center; padding: 29px 18px; gap: 20px; }
-  .profile-match-banner h2 { font-size: 18px; line-height: 22px; }
+  .profile-match-banner { margin: 20px 0 0; border-radius: 20px; flex-direction: column; text-align: center; padding: 29px 18px; gap: 20px; }
+  .profile-match-banner h2 { font-size: 22px; line-height: 26px; }
   .profile-match-banner .profile-button { min-height: 43px; min-width: 180px; font: 500 15px/17px var(--font-heading); }
 }
 @media (max-width: 360px) {

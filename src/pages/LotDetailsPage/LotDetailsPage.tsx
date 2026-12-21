@@ -60,12 +60,14 @@ function LotDetailsPage() {
   const isBike = lot?.id === 1 && !lot.formEdited
   const gallery: GalleryPhoto[] = isBike ? bikeGallery : lot?.imageUrls.map((src, index) => ({ src, label: `${lot.title}, фото ${index + 1}` })) ?? []
   const [gallerySelection, setGallerySelection] = useState({ lotId: '', index: 0 })
+  const [expandedCharacteristicsFor, setExpandedCharacteristicsFor] = useState<string | null>(null)
 
   if (!lot) {
     return <PreviewPage title="Лот не найден" description="Проверьте адрес или вернитесь в каталог." />
   }
 
   const sellerName = lot.ownerId === DEMO_USER_ID ? profileName : lot.ownerName ?? 'Пользователь'
+  const characteristicsExpanded = expandedCharacteristicsFor === id
   const selectedPhoto = gallerySelection.lotId === id ? gallerySelection.index : 0
   const currentPhoto = gallery[Math.min(selectedPhoto, gallery.length - 1)]
   const recommendations = [4, 5, 6, 3, 1, 2]
@@ -76,6 +78,7 @@ function LotDetailsPage() {
   return (
     <main className="lot-details-page">
       <div className="lot-details-page__container">
+        <Link className="lot-details-page__mobile-back" to="/catalog">← Назад к каталогу</Link>
         <nav className="lot-details-page__breadcrumbs" aria-label="Хлебные крошки">
           <Link to="/">Главная</Link>
           <span aria-hidden="true">/</span>
@@ -116,7 +119,6 @@ function LotDetailsPage() {
             <div className="lot-details-page__listing-card">
               <div className="lot-details-page__meta">
                 <span>{lot.city}{lot.location?.district ? `, ${lot.location.district}` : ''} · {lot.publishedAt}</span>
-                <Link to="/map">Посмотреть на карте</Link>
               </div>
               <h1>{lot.title}</h1>
               <div className="lot-details-page__price-block">
@@ -141,14 +143,13 @@ function LotDetailsPage() {
                     <HeartIcon filled={isFavorite} />
                   </button>
                 </div>
-                <button type="button" className="lot-details-page__message" disabled title="Сообщения появятся после подключения сервера">Сообщения пока недоступны</button>
               </div>
             </div>
             <div className="lot-details-page__seller-card">
               <div className="lot-details-page__seller-avatar" aria-hidden="true">{getInitials(sellerName)}</div>
               <div>
                 <h2>{sellerName}</h2>
-                {!lot.offerOnly && <p><span className="lot-details-page__star" aria-hidden="true">★</span> 4,9</p>}
+                {!lot.offerOnly && <p><span className="lot-details-page__star" aria-hidden="true">★</span> 4,9{lot.ownerId === DEMO_USER_ID && <span>· 17 отзывов</span>}</p>}
               </div>
             </div>
           </aside>
@@ -160,8 +161,20 @@ function LotDetailsPage() {
             {(isBike ? bikeDescription : lot.description.split('\n').filter(Boolean)).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </section>
           <section className="lot-details-page__characteristics" aria-labelledby="lot-characteristics-heading">
-            <h2 id="lot-characteristics-heading">Характеристики</h2>
-            <dl>
+            <h2 id="lot-characteristics-heading">
+              <span className="lot-details-page__characteristics-desktop-title">Характеристики</span>
+              <button
+                type="button"
+                className="lot-details-page__characteristics-toggle"
+                aria-expanded={characteristicsExpanded}
+                aria-controls="lot-characteristics-list"
+                onClick={() => setExpandedCharacteristicsFor(characteristicsExpanded ? null : id ?? null)}
+              >
+                Характеристики
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 8 9 9 9-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+            </h2>
+            <dl id="lot-characteristics-list" className={characteristicsExpanded ? 'is-expanded' : ''}>
               {(isBike ? bikeCharacteristics : [
                 ['Категория', categories.find(category => category.id === lot.category)?.label ?? lot.category],
                 ...(lot.type === 'product' ? [['Состояние', conditions.find(condition=>condition.id===lot.formCondition)?.label ?? (lot.condition === 'new' ? 'Новое' : lot.condition === 'like-new' ? 'Как новое' : 'Б/у')], ...Object.entries(lot.characteristics ?? {})] : []),

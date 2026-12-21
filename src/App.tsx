@@ -14,6 +14,7 @@ import { RequireDemoAuth } from './features/auth/RequireDemoAuth'
 import { useAppSelector } from './app/hooks'
 import { PreviewPage } from './pages/DemoPages'
 import { CatalogPage } from './pages/CatalogPage/CatalogPage'
+import { FavoritesPage } from './pages/FavoritesPage/FavoritesPage'
 import { AuthPage } from './pages/AuthPage/AuthPage'
 import { LotDetailsPage } from './pages/LotDetailsPage/LotDetailsPage'
 import { CreateLotPage } from './pages/CreateLotPage/CreateLotPage'
@@ -48,7 +49,7 @@ function App() {
   const isEditLotPage = /^\/lots\/[^/]+\/edit$/.test(location.pathname)
 
   return (
-    <div className={isAuthPage ? 'auth-app' : location.pathname === '/' ? 'home-page' : isProfilePage ? 'profile-app' : location.pathname === '/catalog' ? 'catalog-app' : isCreateLotPage || isEditLotPage ? 'create-lot-app' : location.pathname.startsWith('/lots/') ? 'lot-details-app' : 'app-page'}>
+    <div className={isAuthPage ? 'auth-app' : location.pathname === '/' ? 'home-page' : isProfilePage ? 'profile-app' : location.pathname === '/favorites' ? 'catalog-app favorites-app' : location.pathname === '/catalog' ? 'catalog-app' : isCreateLotPage || isEditLotPage ? 'create-lot-app' : location.pathname.startsWith('/lots/') ? 'lot-details-app' : 'app-page'}>
       <ScrollOnNavigation />
       <Header />
 
@@ -64,6 +65,7 @@ function App() {
           </main>
         } />
         <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/lots/:id" element={<LotDetailsPage />} />
         <Route element={<RequireDemoAuth />}>
           <Route path="/profile" element={<ProfilePage />} />

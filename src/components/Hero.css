@@ -222,5 +222,5 @@
   :root[data-theme="dark"] .hero__illustration { flex-basis: 617px; width: min(45vw, 617px); }
 }
 @media (max-width: 800px) {
-  :root[data-theme="dark"] .hero { background: linear-gradient(139deg, #25203f, #172c49); }
+  :root[data-theme="dark"] .hero { background: linear-gradient(139deg, rgba(103,0,205,.49), rgba(0,34,127,.49)); }
 }
