@@ -41,6 +41,8 @@ export function demoCredentialsMatch(email: string, password: string, aliasEmail
 // Only accept a known internal application path for post-login navigation.
 export function returnPath(value: unknown): string {
   if (typeof value !== 'string' || value.includes('\\')) return '/profile'
-  if (!/^\/(?:profile(?:\/offers\/\d+)?|lots\/(?:new|\d+\/(?:edit|exchange)))(?:\?[^#]*)?$/.test(value)) return '/profile'
+  const id = '(?:[0-9]+|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})'
+  const allowed = new RegExp(`^/(?:catalog|favorites|profile(?:/offers/${id})?|lots/(?:new|${id}(?:/(?:edit|exchange))?))(?:[?][^#]*)?$`, 'i')
+  if (!allowed.test(value)) return '/profile'
   return value
 }

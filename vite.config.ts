@@ -6,7 +6,11 @@ export default defineConfig(({ command }) => ({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': { target: 'http://localhost:5020', changeOrigin: true },
+      '/api': {
+        target: 'https://localhost:7207',
+        changeOrigin: true,
+        secure: false,
+      },
     },
   },
   // On GitHub Pages this repository is published below /menyaemsya-frontend/.

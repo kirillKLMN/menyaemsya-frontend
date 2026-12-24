@@ -46,7 +46,7 @@ export function ApiFreshLots() {
   if (result.status !== 'ready' || !result.data.length) return null
   return <FreshLots lots={result.data.slice().sort((a,b) => (b.publishedAt ?? b.createdAt).localeCompare(a.publishedAt ?? a.createdAt)).slice(0,3).map(lot => ({
     id: lot.id, title: lot.title, description: lot.description, type: lot.type === 0 ? 'product' : 'service',
-    imageUrls: lot.imageUrls ?? [], estimatedPrice: lot.estimatedValue, desiredExchange: lot.desiredExchange
+    imageUrls: lot.imageUrls ?? [], imagesUnavailable: lot.imagesUnavailable, estimatedPrice: lot.estimatedValue, desiredExchange: lot.desiredExchange
   }))} />
 }
 export { FreshLots }

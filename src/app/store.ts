@@ -1,10 +1,10 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
-import favoritesReducer, { FAVORITES_STORAGE_KEY, removeFavorite } from '../features/favorites/favoritesSlice'
+import favoritesReducer, { FAVORITES_STORAGE_KEY, removeFavorite, fetchApiFavorites } from '../features/favorites/favoritesSlice'
 import lotsReducer, { removeLot } from '../features/lots/lotsSlice'
 import themeReducer, { THEME_STORAGE_KEY } from '../features/theme/themeSlice'
 
 import { apiMode } from '../api/mode'
-import authReducer from '../features/auth/authSlice'
+import authReducer, { setApiSession } from '../features/auth/authSlice'
 import { DEMO_ALIAS_KEY, saveDemoSession } from '../features/auth/demoSession'
 import profileReducer from '../features/profile/profileSlice'
 import offersReducer, { OFFERS_STORAGE_KEY, OUTGOING_STORAGE_KEY } from '../features/offers/offersSlice'
@@ -31,6 +31,16 @@ const startListening = listenerMiddleware.startListening.withTypes<RootState, Ap
 startListening({
   actionCreator: removeLot,
   effect: (action, api) => { api.dispatch(removeFavorite(action.payload)) },
+})
+
+// Read account favorites only after the backend has confirmed the session.
+startListening({
+  actionCreator: setApiSession,
+  effect: (action, api) => {
+    if (!apiMode || !action.payload) return
+    const { favorites } = api.getState()
+    if (favorites.status === 'idle') void api.dispatch(fetchApiFavorites(action.payload.id))
+  },
 })
 
 // Keep side effects outside the reducers, which must remain pure.

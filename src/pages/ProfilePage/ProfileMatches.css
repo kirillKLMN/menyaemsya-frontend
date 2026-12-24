@@ -40,3 +40,8 @@
   .match-card__body small { margin: 10px 0; }
   .match-card__actions .profile-button { font-size: 15px; padding-inline: 20px; }
 }
+
+/* API cards use the existing Figma layout with actual photos and a price tolerance control. */
+.match-card__photo > img { width: 100%; height: 100%; object-fit: cover; }
+.api-match-delta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; color: var(--color-text); }
+.api-match-delta select { padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; }

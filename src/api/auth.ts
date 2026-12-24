@@ -10,6 +10,12 @@ export type ApiUser = {
 type LoginRequest = { email: string; password: string }
 type RegisterRequest = LoginRequest & { userName: string }
 
+export async function logoutUser(): Promise<void> {
+  await apiRequest('/api/auth/logout', {
+    method: 'POST',
+  })
+}
+
 function readUser(value: unknown): ApiUser {
   if (
     !value || typeof value !== 'object' ||
@@ -33,4 +39,20 @@ export async function loginUser(data: LoginRequest): Promise<ApiUser> {
 
 export async function getCurrentUser(signal?: AbortSignal): Promise<ApiUser> {
   return readUser(await apiRequest('/api/users/me', { signal }))
+}
+
+export type UpdateUserRequest = {
+  userName?: string
+  email?: string
+}
+
+export async function updateCurrentUser(
+  data: UpdateUserRequest,
+): Promise<ApiUser> {
+  return readUser(
+    await apiRequest('/api/users/me', {
+      method: 'PUT',
+      json: data,
+    }),
+  )
 }

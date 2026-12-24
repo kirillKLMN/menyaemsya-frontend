@@ -95,7 +95,8 @@ function AuthPage({ mode }: AuthPageProps) {
         else await loginUser(credentials)
         const user = await getCurrentUser()
         dispatch(setApiSession(user))
-        navigate('/profile', { replace: true })
+        try { localStorage.setItem("menyaemsya:session", crypto.randomUUID()) } catch { /* focus check still works */ }
+        navigate(destination, { replace: true })
       } catch (error) {
         const status = error instanceof ApiError ? error.status : 0
         setNotice(status === 409 ? 'Такое имя или почта уже используются.'

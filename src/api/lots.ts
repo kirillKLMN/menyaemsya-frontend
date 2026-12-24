@@ -7,6 +7,7 @@ export type ApiLot = {
   description: string
   type: 0 | 1
   estimatedValue: number | null
+  aiEstimatedWorth: number | null
   desiredExchange: string
   status: 0 | 1 | 2 | 3
   createdAt: string
@@ -14,6 +15,7 @@ export type ApiLot = {
   ownerId: string
   categoryId: string
   imageUrls?: string[]
+  imagesUnavailable?: boolean
 }
 export type LotInput = {
   title: string
@@ -44,6 +46,11 @@ export function readLot(value: unknown): ApiLot {
     desiredExchange: typeof x.desiredExchange === 'string' ? x.desiredExchange : '',
     type: x.type, status: x.status, estimatedValue: x.estimatedValue,
     publishedAt: typeof x.publishedAt === 'string' && !x.publishedAt.startsWith('0001-') ? x.publishedAt : null,
+    aiEstimatedWorth:
+  typeof x.aiEstimatedWorth === 'number' &&
+  Number.isFinite(x.aiEstimatedWorth)
+    ? x.aiEstimatedWorth
+    : null,
   }
 }
 function readLots(value: unknown): ApiLot[] {
@@ -57,15 +64,70 @@ function readLots(value: unknown): ApiLot[] {
 export async function withImages(lots: ApiLot[], signal?: AbortSignal): Promise<ApiLot[]> {
   return Promise.all(lots.map(async lot => {
     try { return { ...lot, imageUrls: (await getImages(lot.id, signal)).map(image => image.url) } }
-    catch { return { ...lot, imageUrls: [] } }
+    catch (error) {
+      if (signal?.aborted) throw error
+      return { ...lot, imageUrls: [], imagesUnavailable: true }
+    }
   }))
 }
-export async function getLots(signal?: AbortSignal) {
-  const lots = readLots(await apiRequest('/api/lots?SortByFieldName=CreatedAt', { signal })).filter(lot => lot.status === 1)
+export type LotsQuery = {
+  categoryId?: string
+  lotType?: 0 | 1
+  sortBy?: 'PublishedAt' | 'EstimatedValue'
+  ascending?: boolean
+}
+
+export async function getLots(
+  signal?: AbortSignal,
+  query: LotsQuery = {},
+) {
+  const params = new URLSearchParams()
+
+  params.set(
+    'SortByFieldName',
+    query.sortBy ?? 'PublishedAt',
+  )
+
+  params.set(
+    'IsSortAscending',
+    String(query.ascending ?? false),
+  )
+
+  if (query.categoryId) {
+    params.set('CategoryId', query.categoryId)
+  }
+
+  if (query.lotType !== undefined) {
+    params.set('LotType', String(query.lotType))
+  }
+
+  const lots = readLots(
+    await apiRequest(`/api/lots?${params.toString()}`, {
+      signal,
+    }),
+  ).filter(lot => lot.status === 1)
+
   return withImages(lots, signal)
 }
+
 export async function getMyLots(signal?: AbortSignal) {
   return withImages(readLots(await apiRequest('/api/users/me/lots', { signal })), signal)
+}
+export async function getFavoriteLots(
+  signal?: AbortSignal,
+): Promise<ApiLot[]> {
+  return readLots(
+    await apiRequest('/api/lots/favorites', {
+      signal,
+    }),
+  )
+}
+export async function getFavoriteLotsWithImages(
+  signal?: AbortSignal,
+): Promise<ApiLot[]> {
+  const lots = await getFavoriteLots(signal)
+
+  return withImages(lots, signal)
 }
 export async function getLot(id: string, signal?: AbortSignal) {
   return readLot(await apiRequest(`/api/lots/${encodeURIComponent(id)}`, { signal }))
@@ -87,4 +149,16 @@ export function lotDate(lot: ApiLot) {
 }
 export function lotStatus(lot: ApiLot) {
   return ['Неактивен', 'Опубликован', 'Черновик', 'Завершён'][lot.status]
+}
+
+export async function getLotWithImages(id: string, signal?: AbortSignal): Promise<ApiLot> {
+  const lot = await getLot(id, signal)
+  const [enriched] = await withImages([lot], signal)
+  return enriched
+}
+
+export async function getMatches(lot: ApiLot, percent: number, signal?: AbortSignal): Promise<ApiLot[]> {
+  const params = new URLSearchParams({ Delta: String(percent), DeltaType: '1' })
+  const results = readLots(await apiRequest(`/api/lots/${encodeURIComponent(lot.id)}/matches?${params}`, { signal }))
+  return withImages(results.filter(candidate => candidate.status === 1 && candidate.ownerId !== lot.ownerId && candidate.id !== lot.id), signal)
 }

@@ -44,3 +44,7 @@
   .offer-row__actions .profile-button { min-width: 115px; min-height: 42px; font-size: 15px; }
   .offer-link { font-size: 15px; line-height: 17px; }
 }
+
+@media (min-width: 801px) {
+  .api-offer-row__exchange { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); }
+}
