@@ -1,3 +1,4 @@
+import { useProfileTabs } from "./useProfileTabs";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { ApiProfileMatches } from "./ApiProfileMatches";
@@ -31,6 +32,8 @@ export function ApiProfilePage() {
       : params.get("tab") === "matches"
         ? "matches"
         : "lots";
+
+  const tabsRef = useProfileTabs(tab, Boolean(user));
 
   async function handleLogout() {
     if (isLoggingOut) return;
@@ -135,7 +138,7 @@ export function ApiProfilePage() {
           {logoutError && <p role="alert">{logoutError}</p>}
         </aside>
         <div className="profile-page__content">
-          <nav className="profile-tabs" aria-label="Разделы личного кабинета">
+          <nav ref={tabsRef} className="profile-tabs" aria-label="Разделы личного кабинета">
             <Link
               to="/profile"
               className={tab === "lots" ? "is-active" : undefined}
@@ -178,7 +181,7 @@ function MyLots() {
       <div className="profile-lots__header">
         <div>
           <h2>Мои лоты</h2>
-          {result.status === "ready" && <p>{result.data.length} лотов</p>}
+          {result.status === "ready" && <p>Лотов: {result.data.length}</p>}
         </div>
         <Link className="profile-button" to="/lots/new">
           + Создать лот

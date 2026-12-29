@@ -62,7 +62,7 @@ function OfferForm({ other, ownLots, initial, outgoing }: { other: ApiLot; ownLo
       </div>
       <section className="exchange-detail__info"><h2>Информация об обмене</h2><div className="exchange-detail__panel">
         <div className="create-offer__prices"><div><p>Вы получаете</p><strong>{price(other.estimatedValue)}</strong></div><div><p>Вы отдаёте</p><strong>{price(own?.estimatedValue)}</strong></div><div><p>Разница по оценкам владельцев</p><strong>{price(difference)}</strong></div></div>
-        <p className="exchange-detail__note">Доплата и комментарии пока не сохраняются сервером.</p>
+        <p className="exchange-detail__note">Обмен без доплаты.</p>
         {error && <p className="create-offer__error" role="alert">{error}</p>}
       </div></section>
       <div className="exchange-detail__actions"><Link className="exchange-detail__back" to={`/lots/${other.id}`}>Отмена</Link><button className="profile-button" type="submit" disabled={!own || busy}>{busy ? 'Отправляем…' : 'Отправить предложение'}</button></div>

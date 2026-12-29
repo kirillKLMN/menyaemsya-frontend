@@ -248,7 +248,7 @@
 }
 .profile-lot {
   display: grid;
-  grid-template-columns: minmax(0, 454fr) minmax(120px, 250fr) 58px;
+  grid-template-columns: minmax(0, 454fr) minmax(120px, 250fr) max-content;
   gap: 20px;
   min-height: 106px;
   align-items: center;
@@ -298,7 +298,8 @@
 .profile-lot__price {
   justify-self: center;
   font: 500 28px/1.15 var(--font-heading);
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
 }
 .profile-lot__actions {
   display: flex;
@@ -625,3 +626,13 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.profile-page { overflow-wrap: anywhere; }
+.profile-card__identity-text,
+.profile-page__breadcrumbs > *,
+.profile-lot__price,
+.profile-page__content {
+  min-width: 0;
+  max-width: 100%;
+}
+.profile-tabs a { flex-shrink: 0; white-space: nowrap; }

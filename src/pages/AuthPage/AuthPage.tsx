@@ -139,7 +139,7 @@ function AuthPage({ mode }: AuthPageProps) {
           </h2>
 
           <form onSubmit={handleSubmit} noValidate aria-describedby={`${formId}-demo-note`}>
-            <p className={apiMode ? "auth-field__hint" : "auth-visually-hidden"} id={`${formId}-demo-note`}>{apiMode ? "Локальный API. Используйте только тестовые данные." : `Демо-режим. Не вводите реальные пароли или личные данные. Тестовая почта: ${DEMO_EMAIL}. Пароль: ${DEMO_PASSWORD}.`}</p>
+            <p className={apiMode ? "auth-field__hint" : "auth-visually-hidden"} id={`${formId}-demo-note`}>{apiMode ? "Используйте только тестовые данные." : `Демо-режим. Не вводите реальные пароли или личные данные. Тестовая почта: ${DEMO_EMAIL}. Пароль: ${DEMO_PASSWORD}.`}</p>
             <div className="auth-card__fields">
               {isRegister && (
                 <div className="auth-field">
@@ -229,7 +229,7 @@ function AuthPage({ mode }: AuthPageProps) {
               <div className="auth-card__options">
                 <label className="auth-checkbox">
                   <input type="checkbox" disabled={apiMode} checked={apiMode || rememberMe} onChange={(event) => setRememberMe(event.target.checked)} />
-                  <span>{apiMode ? "Сессия сохраняется сервером" : "Запомнить меня"}</span>
+                  <span>{apiMode ? "Вход сохранится на этом устройстве" : "Запомнить меня"}</span>
                 </label>
                 <button
                   type="button"

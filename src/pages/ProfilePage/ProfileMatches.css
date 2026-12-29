@@ -43,11 +43,28 @@
 
 /* API cards use the existing Figma layout with actual photos and a price tolerance control. */
 .match-card__photo > img { width: 100%; height: 100%; object-fit: cover; }
-.api-match-delta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; color: var(--color-text); }
-.api-match-delta { margin-top: 0; font-size: 15px; }
+.api-match-delta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 15px; color: var(--color-text); }
 .api-match-delta input, .api-match-delta button { font: inherit; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); padding: 8px; border-radius: 8px; }
 .api-match-delta input { width: 110px; max-width: 100%; }
 .api-match-delta button { cursor: pointer; min-width: 40px; }
 .api-match-delta button[aria-pressed=true] { background: var(--color-primary); color: white; }
 .match-card__photo > span:not(.match-card__badge) { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .match-card__actions a.match-card__open { display: grid; place-items: center; min-width: 32px; min-height: 32px; text-decoration: none; font-size: 20px; }
+
+.match-group, .match-group__heading h3, .match-card, .match-card__body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.api-match-delta__units { display: flex; gap: 8px; }
+.api-match-delta label { min-width: 0; }
+@media (max-width: 480px) {
+  .api-match-delta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .api-match-delta input { display: block; width: 100%; margin-top: 6px; }
+  .api-match-delta [role="status"] { grid-column: 1 / -1; }
+  .api-match-delta button, .api-match-delta input { min-height: 44px; }
+}

@@ -54,7 +54,9 @@ function MatchGroup({ own }: { own: ApiLot }) {
     <div className="match-group__heading"><h3>Для лота «{own.title}» · {format(price)} ₽</h3></div>
     <div className="api-match-delta">
       <label>Допустимая разница ± <input aria-label={'Разница для ' + own.title + ' в ' + suffix} type="number" step="any" min={1} max={max} value={input} aria-invalid={!!error} onChange={e => setInput(e.target.value)} /></label>
-      {([0, 1] as const).map(value => <button key={value} type="button" aria-pressed={unit === value} onClick={() => switchUnit(value)}>{value ? '%' : '₽'}</button>)}
+      <div className="api-match-delta__units" role="group" aria-label="Единицы измерения">
+        {([0, 1] as const).map(value => <button key={value} type="button" aria-pressed={unit === value} onClick={() => switchUnit(value)}>{value ? '%' : '₽'}</button>)}
+      </div>
       <span role="status">{error || format(price - amount) + ' – ' + format(price + amount) + ' ₽'}</span>
     </div>
     {!error && <GroupResults key={revision} own={own} delta={delta} unit={unit} retry={() => setRevision(n => n + 1)} />}

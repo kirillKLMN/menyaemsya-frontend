@@ -229,7 +229,6 @@ function LotForm({ categories, lot, images, imageCount, imagesUnavailable }: { c
       <section className="create-lot-page__card"><h2>Стоимость и обмен</h2>
         <ApiAiEstimateField input={{ title, description, lotType: type, categoryName: categories.find(c => c.id === categoryId)?.name ?? '' }} price={price} onPriceChange={setPrice} disabled={busy} previousEstimate={title === lot?.title && description === lot?.description && type === lot?.type && categoryId === lot?.categoryId ? lot.aiEstimatedWorth : null} />
         <div className="create-lot-page__field-group"><label className="create-lot-page__label" htmlFor={formId+'-wanted'}>Желаемый обмен</label><input id={formId+'-wanted'} value={wanted} onChange={e => setWanted(e.target.value)} disabled={busy}/></div>
-        <p className="create-lot-page__section-note">Характеристики и местоположение пока не поддерживаются сервером.</p>
       </section>
       {notice && <p className="create-lot-page__notice" role="status">{notice}</p>}
       <div className="create-lot-page__actions"><Link to="/profile" className="create-lot-page__cancel">Отмена</Link>

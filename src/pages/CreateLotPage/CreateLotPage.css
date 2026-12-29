@@ -618,3 +618,32 @@
     width: 164px;
   }
 }
+
+.create-lot-page__label { font-size: 18px; }
+@media (max-width: 800px) {
+  .create-lot-page span.create-lot-page__label,
+  .create-lot-page__label[for$="-wanted"],
+  .create-lot-page .ai-estimate__label,
+  .create-lot-page__action-buttons .create-lot-page__publish { font-size: 16px; }
+  .create-lot-page__type-control button,
+  .create-lot-page__dropzone button { font-size: 14px; }
+}
+
+.create-lot-page__action-buttons { flex-wrap: wrap; }
+@media (max-width: 550px) {
+  .create-lot-page__action-buttons:has(> :nth-child(3)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .create-lot-page__action-buttons:has(> :nth-child(3)) button {
+    width: 100%;
+    padding-inline: 8px;
+  }
+  .create-lot-page__action-buttons > .create-lot-page__publish:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 359px) {
+  .create-lot-page__action-buttons button { flex: 1 1 100%; }
+}
