@@ -107,3 +107,9 @@
     font-size: 21px;
   }
 }
+
+/* Real API content may contain long user-entered strings. */
+.lot-card--api .lot-card__title, .lot-card--api .lot-card__exchange { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.lot-card--api .lot-card__price { overflow-wrap: anywhere; }
+.lot-card--api .lot-card__image-wrapper { text-decoration: none; }
+.catalog-page .lot-card--api.lot-card--catalog { height: auto; }

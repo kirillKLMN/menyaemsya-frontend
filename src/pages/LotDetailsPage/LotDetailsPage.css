@@ -706,3 +706,16 @@
   .lot-details-page .lot-card__type { bottom: 7px; left: 7px; font-size: 10px; padding: 3px 6px; }
   .lot-details-page .lot-card__favorite { top: 6px; right: 6px; width: 24px; height: 24px; padding: 4px; border-radius: 7px; }
 }
+
+.lot-details-page { overflow-wrap: anywhere; }
+.lot-details-page__breadcrumbs { flex-wrap: wrap; }
+.lot-details-page__breadcrumbs > *, .lot-details-page__actions > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.lot-details-page__actions > .lot-details-page__offer { text-align: center; }
+@media (max-width: 800px) {
+  .lot-details-page__offer { font-size: 16px; }
+  .lot-details-page__type-badge,
+  .lot-details-page__price-block > span { font-size: 10px; line-height: 14px; }
+}

@@ -32,3 +32,7 @@
   .favorites-page .catalog-page__pagination { margin-top: 10px; }
   .favorites-app .site-footer__container { align-items: flex-start; padding-bottom: 0; }
 }
+
+.favorites-page__unavailable { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; color: var(--color-muted); }
+.favorites-page__unavailable p { margin: 0; }
+.favorites-page__unavailable button { border: 0; font: inherit; cursor: pointer; }

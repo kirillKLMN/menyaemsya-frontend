@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useProfileTabs } from './useProfileTabs'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useAppDispatch, useAppSelector } from '../../app/hooks'
@@ -94,21 +95,7 @@ function ProfilePage() {
   const [params] = useSearchParams()
   const requestedTab = params.get('tab')
   const tab = requestedTab === 'offers' || requestedTab === 'matches' ? requestedTab : 'lots'
-  const tabsRef = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const nav = tabsRef.current
-    if (!nav) return
-    if (tab === 'lots') {
-      nav.scrollLeft = 0
-      return
-    }
-    const active = nav.querySelector<HTMLElement>('[aria-current="page"]')
-    if (!active) return
-    const bounds = nav.getBoundingClientRect()
-    const item = active.getBoundingClientRect()
-    if (item.left < bounds.left) nav.scrollLeft += item.left - bounds.left
-    else if (item.right > bounds.right) nav.scrollLeft += item.right - bounds.right
-  }, [tab])
+  const tabsRef = useProfileTabs(tab)
   const lots = useAppSelector((state) => state.lots.items)
   const ownLots = lots.filter((lot) => lot.ownerId === DEMO_USER_ID)
   const offersCount = useAppSelector((state) => state.offers.items.length)

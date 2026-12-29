@@ -1,8 +1,8 @@
 .site-header {
   position: relative;
   z-index: 10;
-  width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  width: 100%;
+  margin-inline: 0;
   height: 88px;
   border-bottom: 2px solid var(--color-header-border);
   background: var(--color-header-glass);

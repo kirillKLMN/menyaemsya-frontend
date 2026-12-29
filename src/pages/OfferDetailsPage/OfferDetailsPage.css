@@ -58,3 +58,11 @@
 
 .exchange-detail-card__photo img.exchange-detail-card__scooter { object-position: center bottom; }
 .exchange-detail__decline { gap: 4px; }
+
+.exchange-detail__panel, .exchange-detail-card, .exchange-detail__info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 801px) {
+  .exchange-detail__actions .profile-button { font-size: 18px; }
+}
