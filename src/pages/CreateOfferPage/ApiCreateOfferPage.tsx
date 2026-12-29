@@ -8,7 +8,7 @@ import { createOffer, getOffers, offerStatusLabel } from '../../api/offers'
 import type { ApiOffer } from '../../api/offers'
 import { useResource } from '../../api/useResource'
 import { ApiError } from '../../api/client'
-import { ApiExchangeLotCard } from '../OfferDetailsPage/ApiExchangeLotCard'
+import { AiWorth, ApiExchangeLotCard } from '../OfferDetailsPage/ApiExchangeLotCard'
 import { ExchangeArrows } from '../ProfilePage/ProfileOffers'
 import './CreateOfferPage.css'
 
@@ -53,7 +53,7 @@ function OfferForm({ other, ownLots, initial, outgoing }: { other: ApiLot; ownLo
             {ownLots.map(lot => <label key={lot.id} className={`create-offer__option${selectedId === lot.id ? ' is-selected' : ''}`}>
               <input type="radio" name="ownLot" value={lot.id} checked={selectedId === lot.id} onChange={() => {setSelectedId(lot.id); setError('')}}/>
               {lot.imageUrls?.[0] ? <img src={lot.imageUrls[0]} alt=""/> : <span className="create-offer__placeholder" aria-hidden="true"/>}
-              <span><strong>{lot.title}</strong><small>{price(lot.estimatedValue)}</small></span>
+              <span><strong>{lot.title}</strong><small>Оценка владельца: {price(lot.estimatedValue)}</small><AiWorth lot={lot} /></span>
             </label>)}
           </fieldset>
           {!ownLots.length && <p>У вас пока нет опубликованных лотов.</p>}
@@ -61,7 +61,7 @@ function OfferForm({ other, ownLots, initial, outgoing }: { other: ApiLot; ownLo
         </section>
       </div>
       <section className="exchange-detail__info"><h2>Информация об обмене</h2><div className="exchange-detail__panel">
-        <div className="create-offer__prices"><div><p>Вы получаете</p><strong>{price(other.estimatedValue)}</strong></div><div><p>Вы отдаёте</p><strong>{price(own?.estimatedValue)}</strong></div><div><p>Разница в оценке</p><strong>{price(difference)}</strong></div></div>
+        <div className="create-offer__prices"><div><p>Вы получаете</p><strong>{price(other.estimatedValue)}</strong></div><div><p>Вы отдаёте</p><strong>{price(own?.estimatedValue)}</strong></div><div><p>Разница по оценкам владельцев</p><strong>{price(difference)}</strong></div></div>
         <p className="exchange-detail__note">Доплата и комментарии пока не сохраняются сервером.</p>
         {error && <p className="create-offer__error" role="alert">{error}</p>}
       </div></section>

@@ -157,8 +157,8 @@ export async function getLotWithImages(id: string, signal?: AbortSignal): Promis
   return enriched
 }
 
-export async function getMatches(lot: ApiLot, percent: number, signal?: AbortSignal): Promise<ApiLot[]> {
-  const params = new URLSearchParams({ Delta: String(percent), DeltaType: '1' })
+export async function getMatches(lot: ApiLot, delta: number, signal?: AbortSignal, unit: 0 | 1 = 1): Promise<ApiLot[]> {
+  const params = new URLSearchParams({ Delta: String(delta), DeltaType: String(unit) })
   const results = readLots(await apiRequest(`/api/lots/${encodeURIComponent(lot.id)}/matches?${params}`, { signal }))
   return withImages(results.filter(candidate => candidate.status === 1 && candidate.ownerId !== lot.ownerId && candidate.id !== lot.id), signal)
 }

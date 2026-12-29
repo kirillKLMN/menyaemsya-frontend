@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { getCategories } from '../../api/categories'
 import type { ApiCategory } from '../../api/categories'
 import { createLot, deleteLot, editLot, getLot, publishLot } from '../../api/lots'
 import type { ApiLot, LotInput } from '../../api/lots'
-import { getImages, getImagesInfo, uploadImages, deleteAllImages } from '../../api/images'
+import { getImages, getImagesInfo, uploadImages, deleteImage } from '../../api/images'
 import { ApiError } from '../../api/client'
 import type { ApiImage } from '../../api/images'
 import { useResource } from '../../api/useResource'
@@ -97,21 +97,18 @@ function LotForm({ categories, lot, images, imageCount, imagesUnavailable }: { c
       URL.revokeObjectURL(photo.url)
       objectUrls.current.delete(photo.url)
       setPendingPhotos(current => current.filter(item => item.id !== id))
-    } else setPhotoError('Удаление сохранённых фотографий пока недоступно.')
+    } else if (window.confirm('Удалить сохранённую фотографию?')) void mutatePhoto(id)
   }
-  async function removeServerPhotos() {
-    if (busyRef.current || !savedId.current || !serverCount || uploadUncertain) return
-    if (!window.confirm('Удалить все сохранённые фотографии этого лота? Это действие необратимо. Повторная загрузка первой фотографии зависит от исправления API.')) return
-    busyRef.current = true
-    setBusy(true)
-    setPhotoError('')
+  async function mutatePhoto(id: string) {
+    if (busyRef.current || !savedId.current || photoLoadFailed || uploadUncertain || serverCount === null) return
+    busyRef.current = true; setBusy(true); setPhotoError('')
     try {
-      await deleteAllImages(savedId.current)
-      setServerPhotos([])
-      setServerCount(0)
-      setPhotoLoadFailed(false)
+      await deleteImage(id)
+      const current = await getImages(savedId.current)
+      setServerPhotos(current); setServerCount(current.length)
     } catch (error) {
-      setPhotoError('Удаление фотографий: ' + requestError(error))
+      setPhotoError(requestError(error) + ' Откройте лот заново для проверки фотографий.')
+      setUploadUncertain(true)
     } finally { busyRef.current = false; setBusy(false) }
   }
   const canPublish = lot?.status !== 1 && lot?.status !== 3
@@ -221,12 +218,11 @@ function LotForm({ categories, lot, images, imageCount, imagesUnavailable }: { c
         {serverCount === null && <p role="alert">Не удалось проверить количество фотографий. Загрузка временно недоступна.</p>}
         {uploadUncertain && <p role="alert">Не удалось подтвердить результат загрузки. Откройте лот заново, чтобы избежать дублей.</p>}
         {serverCount != null && serverCount > 0 && <div className="create-lot-page__field-group">
-          <p className="create-lot-page__section-note">Сохранено фото: {serverCount}. Пока сервер не связывает файлы архива с их ID, удалить или заменить отдельное сохранённое фото безопасно нельзя.</p>
-          <button type="button" className="create-lot-page__save" disabled={busy || uploadUncertain} onClick={() => void removeServerPhotos()}>Удалить все сохранённые фото</button>
+          <p className="create-lot-page__section-note">Сохранено фото: {serverCount}.</p>
         </div>}
         <div className="create-lot-page__photo-slots">
           {Array.from({ length: 4 }, (_, i) => <div className="create-lot-page__photo-slot" key={photos[i]?.id ?? i}>
-            {photos[i] && <><img src={photos[i].url} alt={`Фото лота ${i + 1}`} />{pendingPhotos.some(photo => photo.id === photos[i].id) && <button type="button" disabled={busy} aria-label="Удалить фото" onClick={() => removePhoto(photos[i].id)}>×</button>}</>}
+            {photos[i] && <><img src={photos[i].url} alt={`Фото лота ${i + 1}`} />{(pendingPhotos.some(photo => photo.id === photos[i].id) || (!photoLoadFailed && !uploadUncertain && serverCount !== null)) && <button type="button" disabled={busy} aria-label="Удалить фото" onClick={() => removePhoto(photos[i].id)}>×</button>}</>}
           </div>)}
         </div>
       </section>
@@ -246,3 +242,4 @@ function LotForm({ categories, lot, images, imageCount, imagesUnavailable }: { c
     </form>
   </div></main>
 }
+

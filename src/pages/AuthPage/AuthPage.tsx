@@ -57,7 +57,9 @@ function AuthPage({ mode }: AuthPageProps) {
     if (submitting.current) return
     const nextErrors: AuthErrors = {}
 
-    if (isRegister && (name.trim().length < 2 || name.trim().length > 30)) {
+    if (isRegister && apiMode && !/^[a-zA-ZА-Яа-яЁё][a-zA-Z0-9_А-Яа-яЁё]{6,30}$/.test(name.trim())) {
+      nextErrors.name = 'Имя: 7–31 символ, первая буква русская или латинская, остальные — буквы, цифры или _'
+    } else if (isRegister && !apiMode && (name.trim().length < 2 || name.trim().length > 30)) {
       nextErrors.name = 'Имя должно быть от 2 до 30 символов'
     }
 

@@ -44,4 +44,10 @@
 /* API cards use the existing Figma layout with actual photos and a price tolerance control. */
 .match-card__photo > img { width: 100%; height: 100%; object-fit: cover; }
 .api-match-delta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; color: var(--color-text); }
-.api-match-delta select { padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; }
+.api-match-delta { margin-top: 0; font-size: 15px; }
+.api-match-delta input, .api-match-delta button { font: inherit; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); padding: 8px; border-radius: 8px; }
+.api-match-delta input { width: 110px; max-width: 100%; }
+.api-match-delta button { cursor: pointer; min-width: 40px; }
+.api-match-delta button[aria-pressed=true] { background: var(--color-primary); color: white; }
+.match-card__photo > span:not(.match-card__badge) { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.match-card__actions a.match-card__open { display: grid; place-items: center; min-width: 32px; min-height: 32px; text-decoration: none; font-size: 20px; }

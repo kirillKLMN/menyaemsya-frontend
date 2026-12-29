@@ -29,9 +29,9 @@ export function ApiProfileEdit({ user, onSaved, onCancel }: Props) {
     const data: UpdateUserRequest = {};
 
     if (nextName !== user.userName) {
-      if (!/^[a-zA-Z][a-zA-Z0-9_]{6,30}$/.test(nextName)) {
+      if (!/^[a-zA-ZА-Яа-яЁё][a-zA-Z0-9_А-Яа-яЁё]{6,30}$/.test(nextName)) {
         setError(
-          "Имя должно содержать 7–31 символ, начинаться с латинской буквы и содержать только латиницу, цифры и _.",
+          "Имя должно содержать 7–31 символ, начинаться с русской или латинской буквы и содержать только русские или латинские буквы, цифры и _.",
         );
         return;
       }
@@ -107,7 +107,7 @@ export function ApiProfileEdit({ user, onSaved, onCancel }: Props) {
         />
       </label>
 
-      <p className="profile-card__notice">Для нового имени сервер требует 7–31 символ: первая буква латинская, остальные — латиница, цифры или _.</p>
+      <p className="profile-card__notice">Для нового имени сервер требует 7–31 символ: первая буква русская или латинская, остальные — русские или латинские буквы, цифры или _.</p>
 
       <label>
         Электронная почта
